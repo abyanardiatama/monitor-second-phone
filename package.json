@@ -1,0 +1,10 @@
+{
+  "name": "maujual-stock-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scrape": "node scripts/scrape.mjs public/data",
+    "dev": "npx serve public"
+  },
+  "engines": { "node": ">=18" }
+}

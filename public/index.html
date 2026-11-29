@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maujual Stock Monitor</title>
+<meta name="description" content="Ready-stock and price monitor for Maujual stores">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M9 22V10l7 7 7-7v12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    --bg: #f6f7f5; --panel: #ffffff; --ink: #17201d; --muted: #66706c; --line: #e3e7e4;
+    --accent: #0f766e; --accent-soft: #e2f3f0; --down: #15803d; --down-soft: #e5f6ea;
+    --up: #b42318; --up-soft: #fdecea; --new: #6d28d9; --new-soft: #efe9fd; --star: #d97706;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1412; --panel: #171e1b; --ink: #e8eeeb; --muted: #94a19b; --line: #26302c;
+      --accent: #2dd4bf; --accent-soft: #133631; --down: #4ade80; --down-soft: #13301f;
+      --up: #f87171; --up-soft: #3a1717; --new: #a78bfa; --new-soft: #251d3d; --star: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 22px 20px 8px; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 12px 0; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type=search], input[type=number] {
+    font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; min-height: 38px; }
+  input[type=search] { flex: 1 1 220px; }
+  input[type=number] { width: 120px; }
+  #store { font-weight: 600; flex: 1 1 220px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .seg button { font: inherit; border: 0; background: none; color: var(--muted); padding: 8px 12px; cursor: pointer; min-height: 38px; }
+  .seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .chip[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 6px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .tile b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 640px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .tile b { font-size: 18px; }
+    .controls { position: static; }
+    #brand, #cond, #sort { flex: 1 1 30%; min-width: 0; }
+    input[type=number] { flex: 1 1 40%; width: auto; }
+  }
+
+  .count { color: var(--muted); font-size: 13px; margin: 10px 2px; }
+  .list { display: grid; gap: 8px; }
+  .item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .item-main { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center;
+    padding: 12px 14px; cursor: pointer; }
+  .name { font-weight: 600; }
+  .variant { color: var(--muted); font-size: 13.5px; }
+  .price { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .price small { display: block; font-weight: 500; font-size: 12px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .badge { font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 2px 7px; }
+  .b-down { color: var(--down); background: var(--down-soft); }
+  .b-up { color: var(--up); background: var(--up-soft); }
+  .b-new { color: var(--new); background: var(--new-soft); }
+  .b-low { color: var(--accent); background: var(--accent-soft); }
+  .b-wait { color: var(--muted); background: var(--bg); border: 1px solid var(--line); }
+  .star { font-size: 20px; background: none; border: 0; cursor: pointer; color: var(--line); padding: 4px; line-height: 1; }
+  .star[aria-pressed=true] { color: var(--star); }
+  .detail { display: none; border-top: 1px solid var(--line); padding: 12px 14px 14px; }
+  .item.open .detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 700px) { .item.open .detail { grid-template-columns: 1fr; } }
+  .detail h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .detail ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .chart svg { width: 100%; height: 120px; display: block; }
+  .chart .meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  a.buy { display: inline-block; margin-top: 10px; background: var(--accent); color: #fff; text-decoration: none;
+    font-weight: 600; font-size: 13.5px; padding: 8px 14px; border-radius: 9px; }
+  @media (prefers-color-scheme: dark) { a.buy { color: #04201d; } }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .more { display: block; margin: 14px auto 0; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Maujual Stock Monitor</h1>
+  <div class="sub" id="updated">Loading…</div>
+</header>
+<main>
+  <div class="controls">
+    <div class="row">
+      <select id="store" aria-label="Store"></select>
+      <div class="seg" role="group" aria-label="Availability">
+        <button data-avail="ready" aria-pressed="true">Ready now</button>
+        <button data-avail="all" aria-pressed="false">+ 1–3 days</button>
+      </div>
+    </div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Search model, colour, storage…" aria-label="Search">
+      <select id="brand" aria-label="Brand"><option value="">All brands</option></select>
+      <select id="cond" aria-label="Condition">
+        <option value="">Any condition</option>
+        <option>Mulus</option><option>Standar</option><option>Ekonomis</option>
+      </select>
+      <select id="sort" aria-label="Sort">
+        <option value="price-asc">Price: low → high</option>
+        <option value="price-desc">Price: high → low</option>
+        <option value="drop">Biggest price drop</option>
+        <option value="new">Newest arrivals</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="row">
+      <input type="number" id="min" placeholder="Min Rp" aria-label="Minimum price" min="0" step="100000">
+      <input type="number" id="max" placeholder="Max Rp" aria-label="Maximum price" min="0" step="100000">
+      <button class="chip" id="f-drop" aria-pressed="false">▼ Price dropped</button>
+      <button class="chip" id="f-new" aria-pressed="false">New (48h)</button>
+      <button class="chip" id="f-watch" aria-pressed="false">★ Watchlist</button>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><b id="t-count">–</b><span>units at this store</span></div>
+    <div class="tile"><b id="t-drop">–</b><span>price drops (last change)</span></div>
+    <div class="tile"><b id="t-new">–</b><span>new in last 48h</span></div>
+    <div class="tile"><b id="t-min">–</b><span>cheapest unit</span></div>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+  <button class="chip more" id="more" hidden>Show more</button>
+</main>
+<footer>Data from shop.maujual.com, refreshed automatically. Stock changes fast, so check the product page before you go.</footer>
+
+<script>
+const DEFAULT_STORE = "Maujual Mall Ambassador";
+const PAGE = 60;
+const $ = (id) => document.getElementById(id);
+const rp = (n) => "Rp " + n.toLocaleString("id-ID");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let DATA = null, HISTORY = null, shown = PAGE;
+const state = {
+  store: store.get("mm.store", null), avail: store.get("mm.avail", "ready"),
+  q: "", brand: "", cond: "", sort: "price-asc", min: null, max: null,
+  drop: false, fresh: false, watch: false,
+};
+let watch = new Set(store.get("mm.watch", []));
+
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60);
+  if (h < 48) return h + " h ago";
+  return Math.round(h / 24) + " days ago";
+}
+const isNew = (it) => Date.now() - new Date(it.firstSeen) < 48 * 3600e3 && it.firstSeen !== DATA.firstRun;
+const drop = (it) => (it.prevPrice && it.prevPrice > it.price ? it.prevPrice - it.price : 0);
+
+function filtered() {
+  const si = DATA.stores.indexOf(state.store);
+  const q = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let rows = DATA.items.filter((it) => {
+    const here = it.ready.includes(si) ? "ready" : it.transfer.includes(si) ? "transfer" : null;
+    if (!here || (state.avail === "ready" && here !== "ready")) return false;
+    it._here = here;
+    if (state.brand && it.brand !== state.brand) return false;
+    if (state.cond && !it.variant.includes(state.cond)) return false;
+    if (state.min != null && it.price < state.min) return false;
+    if (state.max != null && it.price > state.max) return false;
+    if (state.drop && !drop(it)) return false;
+    if (state.fresh && !isNew(it)) return false;
+    if (state.watch && !watch.has(it.id)) return false;
+    if (q.length) {
+      const hay = (it.product + " " + it.variant).toLowerCase();
+      if (!q.every((w) => hay.includes(w))) return false;
+    }
+    return true;
+  });
+  const by = {
+    "price-asc": (a, b) => a.price - b.price,
+    "price-desc": (a, b) => b.price - a.price,
+    drop: (a, b) => drop(b) - drop(a) || a.price - b.price,
+    new: (a, b) => new Date(b.firstSeen) - new Date(a.firstSeen) || a.price - b.price,
+    name: (a, b) => a.product.localeCompare(b.product) || a.price - b.price,
+  }[state.sort];
+  return rows.sort(by);
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function itemHTML(it) {
+  const b = [];
+  if (drop(it)) b.push(`<span class="badge b-down">▼ ${rp(drop(it))}</span>`);
+  if (it.prevPrice && it.prevPrice < it.price) b.push(`<span class="badge b-up">▲ ${rp(it.price - it.prevPrice)}</span>`);
+  if (it.highest > it.lowest && it.price === it.lowest) b.push(`<span class="badge b-low">Lowest seen</span>`);
+  if (isNew(it)) b.push(`<span class="badge b-new">New</span>`);
+  if (it._here === "transfer") b.push(`<span class="badge b-wait">1–3 days</span>`);
+  return `<div class="item" data-id="${it.id}">
+    <div class="item-main">
+      <div><div class="name">${esc(it.product)}</div><div class="variant">${esc(it.variant)}</div>
+        ${b.length ? `<div class="badges">${b.join("")}</div>` : ""}</div>
+      <div class="price">${rp(it.price)}${it.prevPrice && it.prevPrice !== it.price ? `<small style="color:var(--muted);text-decoration:line-through">${rp(it.prevPrice)}</small>` : ""}</div>
+      <button class="star" aria-label="Watch" aria-pressed="${watch.has(it.id)}">★</button>
+    </div>
+    <div class="detail"></div>
+  </div>`;
+}
+
+function render() {
+  const rows = filtered();
+  const all = DATA.items.filter((it) => {
+    const si = DATA.stores.indexOf(state.store);
+    return state.avail === "ready" ? it.ready.includes(si) : it.ready.includes(si) || it.transfer.includes(si);
+  });
+  $("t-count").textContent = all.length;
+  $("t-drop").textContent = all.filter(drop).length;
+  $("t-new").textContent = all.filter(isNew).length;
+  $("t-min").textContent = all.length ? rp(Math.min(...all.map((i) => i.price))) : "–";
+  $("count").textContent = `${rows.length} of ${all.length} shown`;
+  $("list").innerHTML = rows.length ? rows.slice(0, shown).map(itemHTML).join("") :
+    `<div class="empty">Nothing matches these filters.</div>`;
+  $("more").hidden = rows.length <= shown;
+}
+
+function sparkline(points) {
+  const W = 400, H = 110, P = 8;
+  const t = points.map((p) => new Date(p[0]).getTime());
+  const now = Date.now();
+  const xs = [...t, now], ys = [...points.map((p) => p[1]), points[points.length - 1][1]];
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const X = (v) => P + ((v - x0) / (x1 - x0 || 1)) * (W - 2 * P);
+  const Y = (v) => (y1 === y0 ? H / 2 : P + (1 - (v - y0) / (y1 - y0)) * (H - 2 * P));
+  let d = `M${X(xs[0])},${Y(ys[0])}`;
+  for (let i = 1; i < xs.length; i++) d += ` H${X(xs[i])} V${Y(ys[i])}`; // step line: price holds until it changes
+  const dots = points.map((p, i) => `<circle cx="${X(t[i])}" cy="${Y(p[1])}" r="3" fill="var(--accent)"><title>${new Date(p[0]).toLocaleString("id-ID")}: ${rp(p[1])}</title></circle>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price history">
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+}
+
+async function openDetail(el) {
+  const it = DATA.items.find((x) => String(x.id) === el.dataset.id);
+  const box = el.querySelector(".detail");
+  el.classList.toggle("open");
+  if (!el.classList.contains("open") || box.dataset.done) return;
+  box.innerHTML = `<div class="chart">Loading history…</div>`;
+  if (!HISTORY) {
+    try { HISTORY = await fetch("data/history.json").then((r) => r.json()); } catch { HISTORY = { variants: {} }; }
+  }
+  const h = HISTORY.variants[String(it.id)];
+  const pts = h ? h.points : [[it.firstSeen, it.price]];
+  const readyAt = it.ready.map((i) => DATA.stores[i]);
+  box.innerHTML = `
+    <div class="chart"><h4>Price history</h4>${sparkline(pts)}
+      <div class="meta">Low ${rp(it.lowest)} · High ${rp(it.highest)} · ${pts.length} price${pts.length > 1 ? "s" : ""} since ${new Date(it.firstSeen).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}</div></div>
+    <div><h4>Ready now at</h4>
+      <ul>${readyAt.length ? readyAt.map((s) => `<li>${esc(s.replace(/^Maujual (Store )?/, ""))}</li>`).join("") : "<li>No store right now</li>"}</ul>
+      <a class="buy" href="https://shop.maujual.com/products/${it.handle}?variant=${it.id}" target="_blank" rel="noopener">Open on Maujual ↗</a></div>`;
+  box.dataset.done = 1;
+}
+
+function bind() {
+  $("store").onchange = (e) => { state.store = e.target.value; store.set("mm.store", state.store); shown = PAGE; render(); };
+  document.querySelectorAll("[data-avail]").forEach((b) => b.onclick = () => {
+    state.avail = b.dataset.avail; store.set("mm.avail", state.avail);
+    document.querySelectorAll("[data-avail]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    shown = PAGE; render();
+  });
+  let t;
+  $("q").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; shown = PAGE; render(); }, 150); };
+  for (const k of ["brand", "cond", "sort"]) $(k).onchange = (e) => { state[k] = e.target.value; shown = PAGE; render(); };
+  for (const k of ["min", "max"]) $(k).oninput = (e) => { state[k] = e.target.value === "" ? null : Number(e.target.value); shown = PAGE; render(); };
+  for (const [id, k] of [["f-drop", "drop"], ["f-new", "fresh"], ["f-watch", "watch"]])
+    $(id).onclick = (e) => { state[k] = !state[k]; e.currentTarget.setAttribute("aria-pressed", state[k]); shown = PAGE; render(); };
+  $("more").onclick = () => { shown += PAGE; render(); };
+  $("list").onclick = (e) => {
+    const el = e.target.closest(".item"); if (!el) return;
+    if (e.target.closest(".star")) {
+      const id = Number(el.dataset.id);
+      watch.has(id) ? watch.delete(id) : watch.add(id);
+      store.set("mm.watch", [...watch]);
+      e.target.setAttribute("aria-pressed", watch.has(id));
+      return;
+    }
+    if (e.target.closest("a")) return;
+    openDetail(el);
+  };
+}
+
+async function init() {
+  try {
+    DATA = window.__DATA__ || await fetch("data/latest.json", { cache: "no-cache" }).then((r) => r.json());
+    if (window.__HISTORY__) HISTORY = window.__HISTORY__;
+  } catch (e) {
+    $("updated").textContent = "Could not load data. Run the scraper first (see README).";
+    return;
+  }
+  // items present since the very first scan aren't "new"
+  DATA.firstRun = DATA.items.reduce((m, i) => (i.firstSeen < m ? i.firstSeen : m), DATA.updatedAt);
+  if (!DATA.stores.includes(state.store)) state.store = DATA.stores.includes(DEFAULT_STORE) ? DEFAULT_STORE : DATA.stores[0];
+  $("store").innerHTML = DATA.stores.map((s) => `<option ${s === state.store ? "selected" : ""}>${esc(s)}</option>`).join("");
+  const brands = [...new Set(DATA.items.map((i) => i.brand).filter(Boolean))].sort();
+  $("brand").innerHTML += brands.map((b) => `<option>${esc(b)}</option>`).join("");
+  document.querySelectorAll("[data-avail]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.avail === state.avail));
+  $("updated").textContent = `Updated ${ago(DATA.updatedAt)} · ${DATA.items.length.toLocaleString("id-ID")} in-stock units across ${DATA.stores.length} stores`;
+  bind();
+  render();
+}
+init();
+</script>
+</body>
+</html>
