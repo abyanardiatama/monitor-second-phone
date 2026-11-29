@@ -24,7 +24,8 @@ const state = {
   q: "", cat: "", brand: "", cond: "", sort: "price-asc", min: null, max: null,
   drop: false, fresh: false, watch: false,
 };
-const watch = new Set((store.get("mm.watch", []) || []).filter(okNum));
+// Watchlist keyed by product + variant, so it survives the shop re-importing units with new IDs.
+let watch = new Set();
 
 function ago(iso) {
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -44,7 +45,7 @@ function clean(raw) {
   const ids = (a) => (Array.isArray(a) ? a.filter((i) => Number.isInteger(i) && i >= 0 && i < stores.length) : []);
   const items = raw.items.filter((it) => it && Number.isSafeInteger(it.id) && okNum(it.price) && it.price > 0)
     .map((it) => ({
-      id: it.id, price: it.price,
+      id: it.id, price: it.price, key: String(it.key || `${it.handle}|${it.variant}`),
       product: String(it.product ?? ""), variant: String(it.variant ?? ""), handle: String(it.handle ?? ""),
       brand: String(it.brand ?? ""), category: String(it.category || "Other"),
       ready: ids(it.ready), transfer: ids(it.transfer), pending: !!it.pending,
@@ -72,7 +73,7 @@ function filtered(si) {
     if (state.max != null && it.price > state.max) return false;
     if (state.drop && !drop(it)) return false;
     if (state.fresh && !isNew(it)) return false;
-    if (state.watch && !watch.has(it.id)) return false;
+    if (state.watch && !watch.has(it.key)) return false;
     if (q.length) {
       const hay = (it.product + " " + it.variant).toLowerCase();
       if (!q.every((w) => hay.includes(w))) return false;
@@ -102,7 +103,7 @@ function itemHTML(it) {
       <div><div class="name">${esc(it.product)}</div><div class="variant">${esc(it.variant)}</div>
         ${b.length ? `<div class="badges">${b.join("")}</div>` : ""}</div>
       <div class="price">${rp(it.price)}${was}</div>
-      <button type="button" class="star" aria-label="Watch ${esc(it.product)}" aria-pressed="${watch.has(it.id)}">★</button>
+      <button type="button" class="star" aria-label="Watch ${esc(it.product)}" aria-pressed="${watch.has(it.key)}">★</button>
     </div>
     <div class="detail"></div>
   </div>`;
@@ -235,15 +236,32 @@ function bind() {
   $("list").onclick = (e) => {
     const el = e.target.closest(".item"); if (!el) return;
     if (e.target.closest(".star")) {
-      const id = Number(el.dataset.id);
-      watch.has(id) ? watch.delete(id) : watch.add(id);
+      const it = DATA.items.find((x) => String(x.id) === el.dataset.id);
+      if (!it) return;
+      watch.has(it.key) ? watch.delete(it.key) : watch.add(it.key);
       store.set("mm.watch", [...watch]);
-      e.target.setAttribute("aria-pressed", watch.has(id));
+      e.target.setAttribute("aria-pressed", watch.has(it.key));
       return;
     }
     if (!e.target.closest("a")) openDetail(el);
   };
   $("report").addEventListener("toggle", (e) => { if (e.target.open) renderReport(); });
+}
+
+const STOP = new Set(["maujual", "store", "mall", "city", "the", "toko"]);
+const words = (s) => String(s).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !STOP.has(w));
+function matchStore(name, stores) {
+  if (!name) return null;
+  if (stores.includes(name)) return name;
+  const want = words(name);
+  let best = null, score = 0;
+  for (const s of stores) {
+    // "ambasador" vs "ambassador": compare the first 5 letters of each word
+    const have = words(s);
+    const n = want.filter((w) => have.some((h) => h.slice(0, 5) === w.slice(0, 5))).length;
+    if (n > score) { best = s; score = n; }
+  }
+  return best;
 }
 
 async function init() {
@@ -254,7 +272,23 @@ async function init() {
     return;
   }
   DATA.firstRun = DATA.items.reduce((m, i) => (i.firstSeen && i.firstSeen < m ? i.firstSeen : m), DATA.updatedAt || "");
-  if (!DATA.stores.includes(state.store)) state.store = DATA.stores.includes(DEFAULT_STORE) ? DEFAULT_STORE : DATA.stores[0];
+  // Old watchlists stored unit IDs: convert them to product+variant keys once.
+  const byId = new Map(DATA.items.map((i) => [i.id, i.key]));
+  watch = new Set((store.get("mm.watch", []) || []).map((w) => (typeof w === "number" ? byId.get(w) : w)).filter((w) => typeof w === "string"));
+  store.set("mm.watch", [...watch]);
+
+  // If a store was renamed, find it by its distinctive words instead of silently
+  // jumping to the first store in the list — and say so.
+  const wanted = state.store || DEFAULT_STORE;
+  const found = matchStore(wanted, DATA.stores);
+  state.store = found || DATA.stores[0];
+  if (state.store !== wanted && state.store) {
+    $("notice").hidden = false;
+    $("notice").textContent = found
+      ? `"${wanted}" now appears as "${found}".`
+      : `"${wanted}" isn't in Maujual's store list anymore, so this shows "${state.store}". Pick your store above.`;
+  }
+  store.set("mm.store", state.store);
   $("store").innerHTML = DATA.stores.map((s) => `<option${s === state.store ? " selected" : ""}>${esc(s)}</option>`).join("");
   const brands = [...new Set(DATA.items.map((i) => i.brand).filter(Boolean))].sort();
   $("brand").innerHTML += brands.map((b) => `<option>${esc(b)}</option>`).join("");

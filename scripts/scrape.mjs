@@ -134,7 +134,8 @@ function category(p) {
   return "Other";
 }
 
-const validPrice = (n) => Number.isFinite(n) && n > 0 && n < 1e9;
+// Cheapest real unit is ~Rp 450k; under Rp 50k is a listing glitch, not a price.
+const validPrice = (n) => Number.isFinite(n) && n >= 50_000 && n < 1e9;
 
 function unitFrom(p, v) {
   return {
@@ -179,6 +180,22 @@ async function safeWrite(file, text) {
   await fs.rename(tmp, file);
 }
 
+// ---------------------------------------------------------------- guards
+
+// Some changes are only accepted once they've been seen on several runs in a row,
+// so a one-off glitch on the shop's side can't overwrite good data.
+class Held extends Error {}
+async function confirmOrHold(file, pending, kind, needed, detail, now) {
+  const p = pending?.kind === kind
+    ? { ...pending, count: pending.count + 1, detail }
+    : { kind, count: 1, since: now, detail };
+  if (p.count >= needed) return true;
+  await safeWrite(file, JSON.stringify(p) + "\n");
+  throw new Held(`Held back: ${detail}. This is check ${p.count} of ${needed}; it's accepted if it is still like this on the next ${needed - p.count} run(s).`);
+}
+
+const PAUSE_STEPS_H = [3, 12, 24, 48]; // repeated blocks pause for longer each time
+
 // ---------------------------------------------------------------- main
 
 async function main() {
@@ -188,18 +205,20 @@ async function main() {
     latest: path.join(OUT, "latest.json"),
     history: path.join(OUT, "history.json"),
     changes: path.join(OUT, "changes.json"),
+    pause: path.join(OUT, "paused.json"),
+    pending: path.join(OUT, "pending.json"),
   };
   // If the shop told us to back off recently, don't ask again until the pause ends.
-  files.pause = path.join(OUT, "paused.json");
   const pause = await readJson(files.pause, null);
   if (pause?.until && new Date(pause.until) > new Date()) {
-    console.log(`Paused until ${pause.until} (${pause.reason}). Making no requests.`);
+    console.log(`Paused until ${pause.until} (block #${pause.strikes || 1}: ${pause.reason}). Making no requests.`);
     return;
   }
   // Read everything first, so a broken file stops the run before any request is made.
   const prev = await readJson(files.latest, null);
   const history = await readJson(files.history, { variants: {} });
   const changes = await readJson(files.changes, { changes: [] });
+  const pending = await readJson(files.pending, null);
   if (!history.variants || typeof history.variants !== "object") throw new Error("history.json has an unexpected shape.");
   if (!Array.isArray(changes.changes)) throw new Error("changes.json has an unexpected shape.");
 
@@ -211,9 +230,12 @@ async function main() {
 
   console.log(`[${mode}] Fetching catalogue…`);
   const products = await fetchCatalogue();
-  if (prev?.productCount && products.length < prev.productCount * 0.5)
-    throw new Error(`Catalogue shrank from ${prev.productCount} to ${products.length} products. Looks wrong; not saving.`);
   if (products.length === 0) throw new Error("Catalogue is empty. Not saving.");
+  // A sudden halving is probably a glitch, but if it lasts 3 runs it's real: accept it then,
+  // so this check can never lock the monitor forever.
+  if (prev?.productCount && products.length < prev.productCount * 0.5)
+    await confirmOrHold(files.pending, pending, "catalogue-shrink", 3,
+      `catalogue shrank from ${prev.productCount} to ${products.length} products`, now);
 
   const available = new Map();
   let invalid = 0;
@@ -227,8 +249,41 @@ async function main() {
   if (invalid > Math.max(5, available.size * 0.05))
     throw new Error(`${invalid} in-stock units have no valid price. Looks wrong; not saving.`);
   console.log(`${products.length} products, ${available.size} in-stock units (${invalid} skipped: bad price).`);
+  const other = [...available.values()].filter((u) => u.category === "Other").length;
+  if (other > available.size * 0.5)
+    console.log(`Warning: ${other} units have no device type. The shop's category tags may have changed.`);
+
+  // ---- carry price history across re-imported products (new ID, same product + variant)
+  const keyOf = (u) => `${u.handle}|${u.variant}`;
+  const orphanByKey = new Map();
+  for (const [id, h] of Object.entries(history.variants))
+    if (h.k && !available.has(Number(id))) orphanByKey.set(h.k, id);
+  let carried = 0;
+  for (const u of available.values()) {
+    const id = String(u.id);
+    if (history.variants[id]) continue;
+    const old = orphanByKey.get(keyOf(u));
+    if (old) { history.variants[id] = history.variants[old]; delete history.variants[old]; orphanByKey.delete(keyOf(u)); carried++; }
+  }
+  if (carried) console.log(`Matched ${carried} units that came back with new IDs; their price history was kept.`);
+
+  // ---- mass price change guard: a third of all prices moving in one run is more
+  // likely a glitch than real; only accept it if it's still there next run.
+  let tracked = 0, moving = 0;
+  for (const u of available.values()) {
+    const h = history.variants[String(u.id)];
+    const last = h?.points?.[h.points.length - 1];
+    if (!last) continue;
+    tracked++;
+    if (last[1] !== u.price) moving++;
+  }
+  if (moving >= 30 && moving > tracked * 0.3)
+    await confirmOrHold(files.pending, pending, "mass-price-change", 2,
+      `${moving} of ${tracked} prices (${Math.round((moving / tracked) * 100)}%) changed in one run`, now);
 
   let stores, items, stockCheckedAt;
+  const prevById = new Map((prev?.items || []).map((i) => [i.id, i]));
+  const prevNames = (o, kind) => (o?.[kind] || []).map((i) => prev.stores[i]).filter(Boolean);
 
   if (mode === "stock") {
     const jobs = [...available.values()];
@@ -240,38 +295,41 @@ async function main() {
     const withStores = results.filter((r) => r && !r.error && Object.keys(r).length).length;
     if (failed > jobs.length * 0.1) throw new Error(`${failed} store checks failed. Not saving.`);
     // If the shop changed its page layout, the parse finds nothing: don't wipe the site.
-    if (withStores < jobs.length * 0.5)
+    if (withStores < (jobs.length - failed) * 0.5)
       throw new Error(`Only ${withStores} of ${jobs.length} units showed any store. The page layout may have changed. Not saving.`);
-
-    const storeSet = new Set();
-    results.forEach((r) => r && !r.error && Object.keys(r).forEach((s) => storeSet.add(s)));
-    stores = [...storeSet].sort();
-    const idx = Object.fromEntries(stores.map((s, i) => [s, i]));
     if (!results.some((r) => r && !r.error && Object.values(r).includes("ready")))
       throw new Error("No unit is ready at any store. The wording may have changed. Not saving.");
 
-    items = [];
-    jobs.forEach((u, i) => {
+    // A unit whose check failed keeps its last known stores instead of vanishing for 6 hours.
+    const named = jobs.map((u, i) => {
       const r = results[i];
-      if (!r || r.error) return;
-      const names = Object.keys(r);
-      items.push({
-        ...u,
-        ready: names.filter((s) => r[s] === "ready").map((s) => idx[s]),
-        transfer: names.filter((s) => r[s] === "transfer").map((s) => idx[s]),
-      });
+      if (r && !r.error) {
+        const names = Object.keys(r);
+        return { ready: names.filter((s) => r[s] === "ready"), transfer: names.filter((s) => r[s] === "transfer") };
+      }
+      const o = prevById.get(u.id);
+      return o ? { ready: prevNames(o, "ready"), transfer: prevNames(o, "transfer"), carried: true } : { ready: [], transfer: [], pending: true };
     });
+    const storeSet = new Set();
+    named.forEach((n) => [...n.ready, ...n.transfer].forEach((s) => storeSet.add(s)));
+    stores = [...storeSet].sort();
+    const idx = Object.fromEntries(stores.map((s, i) => [s, i]));
+    items = jobs.map((u, i) => ({
+      ...u,
+      ready: named[i].ready.map((s) => idx[s]),
+      transfer: named[i].transfer.map((s) => idx[s]),
+      ...(named[i].pending ? { pending: true } : {}),
+    }));
     stockCheckedAt = now;
-    console.log(`Stores: ${stores.length}. Units with store info: ${items.length} (${failed} failed).`);
+    console.log(`Stores: ${stores.length}. Units: ${items.length} (${failed} checks failed; ${named.filter((n) => n.carried).length} kept their last known stores).`);
   } else {
     // prices: keep last store info, update prices, drop sold-out units, add new ones
     stores = prev.stores;
     stockCheckedAt = prev.stockCheckedAt || prev.updatedAt;
-    const old = new Map(prev.items.map((i) => [i.id, i]));
     items = [];
     for (const [id, u] of available) {
-      const o = old.get(id);
-      items.push({ ...u, ready: o ? o.ready : [], transfer: o ? o.transfer : [], ...(o ? {} : { pending: true }) });
+      const o = prevById.get(id);
+      items.push({ ...u, ready: o ? o.ready : [], transfer: o ? o.transfer : [], ...(o && !o.pending ? {} : { pending: true }) });
     }
     const gone = prev.items.filter((i) => !available.has(i.id)).length;
     console.log(`Sold out since last run: ${gone}. New, waiting for next stock scan: ${items.filter((i) => i.pending).length}.`);
@@ -291,6 +349,7 @@ async function main() {
       }
       h.points.push([now, it.price]);
     }
+    h.k = keyOf(it); // lets history follow the unit if the shop re-imports it with a new ID
     // Day precision on purpose: the line then changes once a day, not every run,
     // which keeps git's copy of this file from growing hourly.
     h.lastSeen = now.slice(0, 10);
@@ -303,8 +362,10 @@ async function main() {
   console.log(`Price changes this run: ${changed}.`);
 
   for (const it of items) {
-    const prices = history.variants[String(it.id)].points.map((p) => p[1]);
-    it.firstSeen = history.variants[String(it.id)].firstSeen;
+    const h = history.variants[String(it.id)];
+    const prices = h.points.map((p) => p[1]);
+    it.key = keyOf(it);
+    it.firstSeen = h.firstSeen;
     it.prevPrice = prices.length > 1 ? prices[prices.length - 2] : null;
     it.lowest = Math.min(...prices);
     it.highest = Math.max(...prices);
@@ -316,20 +377,25 @@ async function main() {
   await safeWrite(files.changes, linesJson({ updatedAt: now, trackingSince: changes.trackingSince || now }, "changes", changes.changes));
   await safeWrite(files.latest, linesJson(
     { updatedAt: now, stockCheckedAt, productCount: products.length, stores }, "items", items));
+  // A clean run clears any pause (and its strike count) and any held-back change.
   await fs.rm(files.pause, { force: true });
+  await fs.rm(files.pending, { force: true });
   console.log(`Saved ${items.length} units.`);
 }
 
-const PAUSE_HOURS = 24;
 main().catch(async (e) => {
   console.error("\nRUN STOPPED: " + e.message);
   if (e instanceof Blocked) {
-    // Back off for a day: the next runs make no requests at all until then.
-    const until = new Date(Date.now() + PAUSE_HOURS * 3600e3).toISOString();
-    await safeWrite(path.join(OUT, "paused.json"),
-      JSON.stringify({ since: new Date().toISOString(), until, reason: e.message }) + "\n").catch(() => {});
-    console.error(`Pausing all requests for ${PAUSE_HOURS} h (until ${until}).`);
+    // Back off: 3 h the first time, then 12 h, 24 h, 48 h if blocks keep coming.
+    // A single stray "forbidden" therefore costs hours, not a day.
+    const file = path.join(OUT, "paused.json");
+    const before = await readJson(file, null).catch(() => null);
+    const strikes = (before?.strikes || 0) + 1;
+    const hours = PAUSE_STEPS_H[Math.min(strikes, PAUSE_STEPS_H.length) - 1];
+    const until = new Date(Date.now() + hours * 3600e3).toISOString();
+    await safeWrite(file, JSON.stringify({ since: new Date().toISOString(), until, strikes, reason: e.message }) + "\n").catch(() => {});
+    console.error(`Block #${strikes}: pausing all requests for ${hours} h (until ${until}).`);
     process.exit(2);
   }
-  process.exit(1);
+  process.exit(e instanceof Held ? 3 : 1);
 });

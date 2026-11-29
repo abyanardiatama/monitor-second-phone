@@ -21,9 +21,14 @@ A small personal website that shows which second-hand devices are **ready now** 
 ## Safety built in
 | Risk | What happens |
 |---|---|
-| Maujual answers "forbidden" (403) or "too many requests" (429) | The run stops at once and **all requests pause for 24 h** (`public/data/paused.json`). The site keeps the last good data. |
+| Maujual answers "forbidden" (403) or "too many requests" (429) | The run stops at once and **all requests pause**: 3 h the first time, then 12 h, 24 h and 48 h if blocks continue (`public/data/paused.json`). A clean run resets this. The site keeps the last good data. |
 | Maujual changes its page layout or wording | If fewer than half the units show any store, or none is "ready", nothing is saved. |
-| Bad or missing prices, or a catalogue that suddenly shrinks by half | Nothing is saved. |
+| Bad or missing prices (under Rp 50,000 counts as a glitch) | Nothing is saved. |
+| A one-off price glitch (30%+ of prices change in one run) | **Held back** and accepted only if it's still there on the next run, so a glitch never gets into the price history. Held runs send an alert that explains why (`public/data/pending.json`). |
+| The catalogue suddenly halves | Held back, then accepted if it lasts 3 runs, so the check can never lock the monitor forever. |
+| A few store checks fail during a scan | Those units keep their last known stores instead of disappearing for 6 hours. |
+| The shop re-imports products with new IDs | Price history and the watchlist follow the product + variant, so nothing resets and nothing floods as "New". |
+| Your store is renamed | The site finds it by name (e.g. "Ambasador" ≈ "Ambassador") and shows a notice. If the store is gone, it says so instead of silently switching. |
 | A damaged data file | The run stops instead of starting over. See "Restore data" below. |
 | Half-written files | Files are written to a temporary copy, checked, then swapped in. |
 | You push while the bot runs | The bot rebases onto your change and retries its push up to 5 times over ~2.5 minutes. If your own push is rejected, run `git pull --rebase` and push again. |

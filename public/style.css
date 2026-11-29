@@ -102,3 +102,5 @@
   .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
   .chart .dot { fill: var(--accent); }
   .hours-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+  .notice { margin-top: 10px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
