@@ -78,6 +78,22 @@ async function fetchCatalogue() {
   return products;
 }
 
+// The sitemap lists every published product. Its lastmod is bulk-updated (useless as a
+// change signal), but the headcount is an independent check that our crawl wasn't cut
+// short. Best effort: if the sitemap can't be read, the caller just skips the check.
+async function sitemapProductCount() {
+  const index = await get(`${BASE}/sitemap.xml`, "text");
+  const maps = [...index.matchAll(/<loc>\s*([^<\s]*sitemap_products_[^<\s]*)\s*<\/loc>/g)].map((m) => decode(m[1]));
+  if (!maps.length) return null;
+  let count = 0;
+  for (const u of maps) {
+    const xml = await get(u, "text");
+    count += (xml.match(/<loc>[^<]*\/products\/[^<]*<\/loc>/g) || []).length;
+    await sleep(PAUSE_MS);
+  }
+  return count;
+}
+
 async function pool(items, n, fn) {
   const results = new Array(items.length);
   let next = 0, done = 0;
@@ -119,19 +135,30 @@ function parseStores(html) {
   return out;
 }
 
-const TAG_CATEGORY = {
-  "Collection-Smartphone": "Phone",
-  "Collection-Tablets": "Tablet",
-  "Collection-Smartwatches": "Smartwatch",
-  "Collection-Laptops": "Laptop",
-};
+// Maujual tags every product with its own device grouping, e.g. "Collection-Smartphone"
+// or "Collection-Tablets". That's the shop's real taxonomy, already in the catalogue, so
+// we read it straight instead of guessing from the name. Earbuds are the one line that
+// carries no such tag, so they (and anything untagged) fall back to the name.
+const BUCKETS = [
+  [/smartphone|handphone|\bhp\b|\bphone\b|\bponsel\b/i, "Phone"],
+  [/smartwatch|\bwatch\b|\bband\b|garmin/i, "Smartwatch"],
+  [/tablet|ipad|matepad|honor ?pad|\bpad\b|\btab\b/i, "Tablet"],
+  [/laptop|macbook|notebook/i, "Laptop"],
+  [/airpod|earbud|headphone|headset|\bbuds\b|\btws\b|openrun|openfit|opendots|openswim|shokz|quietcomfort|speaker|\baudio\b/i, "Audio"],
+];
+function bucket(text) {
+  for (const [re, name] of BUCKETS) if (re.test(text)) return name;
+  return null;
+}
 function category(p) {
-  for (const t of p.tags || []) if (TAG_CATEGORY[t]) return TAG_CATEGORY[t];
-  const s = String(p.title).toLowerCase();
-  if (/airpods|buds|earbud|openrun|openfit|opendots|quietcomfort|headphone|ultra open/.test(s)) return "Audio";
-  if (/watch|band\b/.test(s)) return "Smartwatch";
-  if (/\bpad\b|tab\b|ipad|matepad/.test(s)) return "Tablet";
-  return "Other";
+  // the shop's own tag wins: "Collection-Smartwatches" -> Smartwatch
+  for (const t of p.tags || [])
+    if (typeof t === "string" && t.startsWith("Collection-")) {
+      const b = bucket(t.slice(11));
+      if (b) return b;
+    }
+  // untagged (mostly earbuds): read the name, type and brand
+  return bucket(`${p.title} ${p.product_type || ""} ${p.vendor || ""}`) || "Other";
 }
 
 // Cheapest real unit is ~Rp 450k; under Rp 50k is a listing glitch, not a price.
@@ -146,6 +173,9 @@ function unitFrom(p, v) {
     category: category(p),
     variant: String(v.title),
     price: Math.round(Number(v.price)),
+    // When Maujual first listed this product (day precision, to keep diffs small).
+    // Reliable, unlike updated_at, which the shop bulk-bumps on every product at once.
+    listedAt: String(p.published_at || p.created_at || "").slice(0, 10) || null,
   };
 }
 
@@ -236,6 +266,18 @@ async function main() {
   if (prev?.productCount && products.length < prev.productCount * 0.5)
     await confirmOrHold(files.pending, pending, "catalogue-shrink", 3,
       `catalogue shrank from ${prev.productCount} to ${products.length} products`, now);
+
+  // Independent headcount from the sitemap (stock runs only, to keep the hourly run light).
+  // If our catalogue is far shorter than the sitemap, the crawl was probably cut short.
+  if (mode === "stock") {
+    let siteCount = null;
+    try { siteCount = await sitemapProductCount(); }
+    catch (e) { if (e instanceof Blocked) throw e; console.log(`Sitemap headcount skipped: ${e.message}`); }
+    if (siteCount && products.length < siteCount * 0.8)
+      await confirmOrHold(files.pending, pending, "catalogue-incomplete", 2,
+        `catalogue has ${products.length} products but the sitemap lists ${siteCount}; the crawl may be cut short`, now);
+    else if (siteCount) console.log(`Sitemap lists ${siteCount} products; catalogue has ${products.length}.`);
+  }
 
   const available = new Map();
   let invalid = 0;

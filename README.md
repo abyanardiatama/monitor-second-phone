@@ -4,7 +4,7 @@ A small personal website that shows which second-hand devices are **ready now** 
 
 - **Scraper** (`scripts/scrape.mjs`, Node 18+, no dependencies) has two modes:
   - `prices` runs **hourly** and downloads only the public catalogue (about 10 requests). It updates prices, removes sold-out units and adds new ones.
-  - `stock` runs **every 6 hours**. It also checks which store has each unit ready (about 1,300 requests, paced gently).
+  - `stock` runs **every 6 hours**. It also checks which store has each unit ready (about 1,300 requests, paced gently) and cross-checks the product count against the public sitemap (a few extra requests).
 - **Scheduler** (`.github/workflows/scrape.yml`): GitHub Actions runs both on a schedule and commits the data (free).
 - **Website** (`public/`): static files with no build step, served by Vercel or Netlify, which redeploy after each data commit (free).
 
@@ -12,7 +12,7 @@ A small personal website that shows which second-hand devices are **ready now** 
 - Store picker (remembers your choice). Shows **Ready now** stock, or also stock that arrives in 1–3 days.
 - Device-type tabs (Phones, Tablets, Watches, Audio, Laptops) with counts for the chosen store.
 - Search, brand, condition (Mulus / Standar / Ekonomis), price range, and sorting.
-- Badges: ▼ price drop, ▲ price rise, *Lowest seen*, *New* (arrived in the last 48 h).
+- Badges: ▼ price drop, ▲ price rise, *Lowest seen*, *New* (listed by Maujual in the last 14 days, from their own publish date; falls back to "new to this monitor" when that date is missing).
 - Tap a unit to see its price-history chart and which stores have it ready.
 - ★ Watchlist, saved in your browser.
 - **Price-change calendar** (bottom of the page): daily price changes, with paydays (25th) and twin dates (12/12) highlighted, plus the time of day changes happen. It shows whether Maujual moves prices on special dates.
@@ -26,6 +26,7 @@ A small personal website that shows which second-hand devices are **ready now** 
 | Bad or missing prices (under Rp 50,000 counts as a glitch) | Nothing is saved. |
 | A one-off price glitch (30%+ of prices change in one run) | **Held back** and accepted only if it's still there on the next run, so a glitch never gets into the price history. Held runs send an alert that explains why (`public/data/pending.json`). |
 | The catalogue suddenly halves | Held back, then accepted if it lasts 3 runs, so the check can never lock the monitor forever. |
+| The catalogue crawl is cut short (returns far fewer products than the sitemap lists) | Held back until it looks complete on the next run, so a truncated crawl can't overwrite good data. Checked on `stock` runs only. |
 | A few store checks fail during a scan | Those units keep their last known stores instead of disappearing for 6 hours. |
 | The shop re-imports products with new IDs | Price history and the watchlist follow the product + variant, so nothing resets and nothing floods as "New". |
 | Your store is renamed | The site finds it by name (e.g. "Ambasador" ≈ "Ambassador") and shows a notice. If the store is gone, it says so instead of silently switching. |
@@ -78,4 +79,6 @@ Each unit's store list on the Maujual site shows one of two notes:
 - **"Siap kamu pickup sekarang juga"**: in that store now, shown as **Ready now**.
 - **"Bayar sekarang, pickup dalam 1–3 hari kerja"**: sent there first, shown as **1–3 days**.
 
-Device types come from the shop's own category tags. Untagged earbuds and headphones count as Audio.
+Device types come from Maujual's own `Collection-*` tags on each product (its real taxonomy), not from guessing the name. Earbuds and headphones carry no such tag, so they're matched by name and shown as Audio.
+
+Each unit also records Maujual's own listing date (`published_at`), which drives the *New* badge and the "newest" sort. The shop's `updated_at` and the sitemap's `lastmod` are deliberately ignored for change detection — Maujual bulk-bumps them on every product at once, so they carry no real signal.

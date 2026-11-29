@@ -35,7 +35,14 @@ function ago(iso) {
   const h = Math.round(m / 60);
   return h < 48 ? h + " h ago" : Math.round(h / 24) + " days ago";
 }
-const isNew = (it) => it.firstSeen !== DATA.firstRun && Date.now() - new Date(it.firstSeen) < 48 * 3600e3;
+const NEW_DAYS = 14;
+// "New" means newly listed by Maujual (their publish date) when we have it; otherwise
+// new to this monitor. The first-run guard stops everything looking new on day one.
+const isNew = (it) => {
+  const t = Date.parse(it.listedAt);
+  if (!isNaN(t)) return Date.now() - t < NEW_DAYS * 864e5;
+  return it.firstSeen !== DATA.firstRun && Date.now() - new Date(it.firstSeen) < 48 * 3600e3;
+};
 const drop = (it) => (okNum(it.prevPrice) && it.prevPrice > it.price ? it.prevPrice - it.price : 0);
 
 // Keep only records the page can show safely; a bad record is skipped, never fatal.
@@ -51,7 +58,7 @@ function clean(raw) {
       ready: ids(it.ready), transfer: ids(it.transfer), pending: !!it.pending,
       prevPrice: okNum(it.prevPrice) ? it.prevPrice : null,
       lowest: okNum(it.lowest) ? it.lowest : it.price, highest: okNum(it.highest) ? it.highest : it.price,
-      firstSeen: String(it.firstSeen || raw.updatedAt || ""),
+      firstSeen: String(it.firstSeen || raw.updatedAt || ""), listedAt: String(it.listedAt || ""),
     }));
   return { ...raw, stores, items, skipped: raw.items.length - items.length };
 }
@@ -84,7 +91,7 @@ function filtered(si) {
     "price-asc": (a, b) => a.price - b.price,
     "price-desc": (a, b) => b.price - a.price,
     drop: (a, b) => drop(b) - drop(a) || a.price - b.price,
-    new: (a, b) => String(b.firstSeen).localeCompare(String(a.firstSeen)) || a.price - b.price,
+    new: (a, b) => String(b.listedAt || b.firstSeen).localeCompare(String(a.listedAt || a.firstSeen)) || a.price - b.price,
     name: (a, b) => a.product.localeCompare(b.product) || a.price - b.price,
   }[state.sort] || ((a, b) => a.price - b.price);
   return rows.sort(by);
@@ -168,7 +175,7 @@ async function openDetail(el) {
   const url = "https://shop.maujual.com/products/" + encodeURIComponent(it.handle) + "?variant=" + it.id;
   box.innerHTML = `
     <div class="chart"><h4>Price history</h4>${sparkline(pts)}
-      <div class="meta">Low ${rp(it.lowest)} · High ${rp(it.highest)} · tracked since ${esc(fmtDate(it.firstSeen, { day: "numeric", month: "short" }))}</div></div>
+      <div class="meta">Low ${rp(it.lowest)} · High ${rp(it.highest)} · tracked since ${esc(fmtDate(it.firstSeen, { day: "numeric", month: "short" }))}${it.listedAt ? ` · listed ${esc(fmtDate(it.listedAt, { day: "numeric", month: "short", year: "numeric" }))}` : ""}</div></div>
     <div><h4>Ready now at</h4>
       <ul>${it.pending ? "<li>New unit: store info comes with the next stock scan</li>"
         : readyAt.length ? readyAt.map((s) => `<li>${esc(s.replace(/^Maujual (Store )?/, ""))}</li>`).join("") : "<li>No store right now</li>"}</ul>
