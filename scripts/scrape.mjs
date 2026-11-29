@@ -291,7 +291,9 @@ async function main() {
       }
       h.points.push([now, it.price]);
     }
-    h.lastSeen = now;
+    // Day precision on purpose: the line then changes once a day, not every run,
+    // which keeps git's copy of this file from growing hourly.
+    h.lastSeen = now.slice(0, 10);
     history.variants[key] = h;
   }
   const keep = Date.now() - HISTORY_KEEP_DAYS * 864e5;

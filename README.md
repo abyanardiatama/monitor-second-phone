@@ -29,7 +29,7 @@ A small personal website that shows which second-hand devices are **ready now** 
 | You push while the bot runs | The bot rebases and retries its push up to 3 times. |
 | Any failed run | GitHub opens an issue labelled `scraper-alert` and emails you. It closes the issue automatically when a run works again. |
 | A bad record reaches the website | It's skipped, so one bad unit can't break the page. All shop text is shown as plain text. |
-| Repo growing too big | Data is saved one unit per line, so git stores small changes instead of full copies. |
+| Repo growing too big | One unit per line, with "last seen" kept as a date, so a quiet run adds ~2 KB. An issue opens if the repo reaches 300 MB. |
 
 Strict security headers (CSP and others) are set in `vercel.json` and `netlify.toml`. The site is marked `noindex`, so search engines don't list it.
 
@@ -54,6 +54,11 @@ node scripts/scrape.mjs stock public/data    # full scan, ~5 min
 node scripts/scrape.mjs prices public/data   # price check, ~15 s
 npx serve public
 ```
+
+## Repo size
+Data files store one unit per line. "Last seen" is kept as a date, so a run only rewrites lines that really changed. A quiet hourly run adds about 2 KB to the repo, and a stock scan adds a few KB more for units that moved between stores. That's roughly **20–40 MB a year**, far below GitHub's comfort limit of about 1 GB. Price history also prunes itself: units sold out for 60 days and price changes older than about 13 months are dropped.
+
+Each stock run checks the repo size and opens a `repo-size` issue at 300 MB. If that ever happens, trim old history by starting a fresh repo from the current files (`git checkout --orphan fresh && git commit -am "fresh start"`, then force-push). Your current data stays, and only old commits are dropped.
 
 ## Restore data
 Every version of the data is in git. To restore a damaged file from the previous commit:

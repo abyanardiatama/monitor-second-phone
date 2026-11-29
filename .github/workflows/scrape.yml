@@ -70,6 +70,22 @@ jobs:
           if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$BODY"
           else gh issue create --title "Stock monitor: scraper is failing" --label scraper-alert --body "$BODY"; fi
 
+      - name: Check repo size
+        # Safety net: data is stored compactly (a quiet run adds ~2 KB), but warn
+        # long before GitHub's ~1 GB comfort limit is anywhere near.
+        if: success() && env.MODE == 'stock'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIMIT_MB: 300
+        run: |
+          MB=$(( $(gh api "repos/$GITHUB_REPOSITORY" --jq .size) / 1024 ))
+          echo "Repo size: ${MB} MB (warning at ${LIMIT_MB} MB)"
+          if [ "$MB" -ge "$LIMIT_MB" ] && [ -z "$(gh issue list --label repo-size --state open --json number -q '.[0].number')" ]; then
+            gh label create repo-size --color FBCA04 --description "Repository size warning" --force >/dev/null
+            gh issue create --label repo-size --title "Stock monitor: repo is ${MB} MB" \
+              --body "The data history has grown to ${MB} MB. See 'Repo size' in the README for how to trim it."
+          fi
+
       - name: Close alert after recovery
         if: success() && hashFiles('public/data/paused.json') == ''
         env:
