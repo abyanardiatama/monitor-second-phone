@@ -2,21 +2,31 @@ name: Update stock & prices
 
 on:
   schedule:
-    # every 3 hours (times are UTC; 00:00 UTC = 07:00 WIB)
-    - cron: "0 */3 * * *"
-  workflow_dispatch: {}   # lets you run it by hand from the Actions tab
+    # Times are UTC (WIB = UTC+7). Off the top of the hour, when GitHub's runners are busiest.
+    - cron: "7 * * * *"      # hourly: prices only (~10 requests)
+    - cron: "37 */6 * * *"   # every 6 h: full store-stock scan (~1,300 requests)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to check"
+        type: choice
+        options: [stock, prices]
+        default: stock
 
 permissions:
-  contents: write
+  contents: write   # commit the data files
+  issues: write     # open an alert issue when a run fails
 
 concurrency:
-  group: scrape
+  group: scrape     # never two runs at once; a new one waits
   cancel-in-progress: false
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '37 */6 * * *' && 'stock' || 'prices') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,17 +34,46 @@ jobs:
         with:
           node-version: 22
 
-      - name: Scrape Maujual
-        run: node scripts/scrape.mjs public/data
+      - name: Scrape (${{ env.MODE }})
+        id: scrape
+        run: |
+          set -o pipefail
+          node scripts/scrape.mjs "$MODE" public/data 2>&1 | tee scrape.log
 
       - name: Commit new data
+        # also after a "blocked" failure, so the 24 h pause file is saved
+        if: success() || steps.scrape.outcome == 'failure'
         run: |
           git config user.name "stock-bot"
           git config user.email "stock-bot@users.noreply.github.com"
           git add public/data
-          if git diff --cached --quiet; then
-            echo "No changes."
-          else
-            git commit -m "data: $(date -u +'%Y-%m-%d %H:%M') UTC"
-            git push
-          fi
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -q -m "data ($MODE): $(date -u +'%Y-%m-%d %H:%M') UTC"
+          # If someone pushed meanwhile, rebase on top and try again (data files only change here).
+          for i in 1 2 3; do
+            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q && exit 0
+            echo "Push attempt $i failed; retrying…"; sleep $((i * 5))
+          done
+          echo "Could not push after 3 attempts."; exit 1
+
+      - name: Alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create scraper-alert --color B60205 --description "Automatic scraper failures" --force >/dev/null
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          REASON=$(grep -h "RUN STOPPED" scrape.log 2>/dev/null | tail -1 || true)
+          BODY=$(printf "The **%s** run failed at %s UTC.\n\n%s\n\nThe website keeps showing the last good data. Log: %s" \
+            "$MODE" "$(date -u +'%Y-%m-%d %H:%M')" "${REASON:-See the log for details.}" "$RUN_URL")
+          OPEN=$(gh issue list --label scraper-alert --state open --json number -q '.[0].number')
+          if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$BODY"
+          else gh issue create --title "Stock monitor: scraper is failing" --label scraper-alert --body "$BODY"; fi
+
+      - name: Close alert after recovery
+        if: success() && hashFiles('public/data/paused.json') == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPEN=$(gh issue list --label scraper-alert --state open --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$OPEN" ]; then gh issue close "$OPEN" --comment "Recovered: the $MODE run at $(date -u +'%H:%M') UTC worked."; fi

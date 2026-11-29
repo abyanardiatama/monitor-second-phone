@@ -1,59 +1,71 @@
 # Maujual Stock Monitor
 
-A small website that shows which second-hand phones are **ready now** at any Maujual store (Mall Ambassador by default) and tracks their **price over time**.
+A small personal website that shows which second-hand devices are **ready now** at any Maujual store (Mall Ambassador by default) and tracks their **price over time**.
 
-- **Scraper** (`scripts/scrape.mjs`): reads the public catalogue of shop.maujual.com, checks store stock for every in-stock variant, and saves `public/data/latest.json` and `public/data/history.json`. It needs no dependencies, only Node 18+.
-- **Scheduler** (`.github/workflows/scrape.yml`): GitHub Actions runs the scraper every 3 hours and commits the new data (free).
-- **Website** (`public/index.html`): one static page with no build step. Vercel or Netlify serves it and redeploys after each data commit (free tier).
+- **Scraper** (`scripts/scrape.mjs`, Node 18+, no dependencies) has two modes:
+  - `prices` runs **hourly** and downloads only the public catalogue (about 10 requests). It updates prices, removes sold-out units and adds new ones.
+  - `stock` runs **every 6 hours**. It also checks which store has each unit ready (about 1,300 requests, paced gently).
+- **Scheduler** (`.github/workflows/scrape.yml`): GitHub Actions runs both on a schedule and commits the data (free).
+- **Website** (`public/`): static files with no build step, served by Vercel or Netlify, which redeploy after each data commit (free).
 
 ## Website features
 - Store picker (remembers your choice). Shows **Ready now** stock, or also stock that arrives in 1–3 days.
-- Device type tabs: Phones, Tablets, Watches, Audio and Laptops, with counts for the chosen store. Types come from the shop's own category tags; untagged earbuds and headphones count as Audio.
+- Device-type tabs (Phones, Tablets, Watches, Audio, Laptops) with counts for the chosen store.
 - Search, brand, condition (Mulus / Standar / Ekonomis), price range, and sorting.
 - Badges: ▼ price drop, ▲ price rise, *Lowest seen*, *New* (arrived in the last 48 h).
 - Tap a unit to see its price-history chart and which stores have it ready.
 - ★ Watchlist, saved in your browser.
+- **Price-change calendar** (bottom of the page): daily price changes, with paydays (25th) and twin dates (12/12) highlighted, plus the time of day changes happen. It shows whether Maujual moves prices on special dates.
+- A yellow banner appears if data is more than 12 hours old.
+
+## Safety built in
+| Risk | What happens |
+|---|---|
+| Maujual answers "forbidden" (403) or "too many requests" (429) | The run stops at once and **all requests pause for 24 h** (`public/data/paused.json`). The site keeps the last good data. |
+| Maujual changes its page layout or wording | If fewer than half the units show any store, or none is "ready", nothing is saved. |
+| Bad or missing prices, or a catalogue that suddenly shrinks by half | Nothing is saved. |
+| A damaged data file | The run stops instead of starting over. See "Restore data" below. |
+| Half-written files | Files are written to a temporary copy, checked, then swapped in. |
+| You push while the bot runs | The bot rebases and retries its push up to 3 times. |
+| Any failed run | GitHub opens an issue labelled `scraper-alert` and emails you. It closes the issue automatically when a run works again. |
+| A bad record reaches the website | It's skipped, so one bad unit can't break the page. All shop text is shown as plain text. |
+| Repo growing too big | Data is saved one unit per line, so git stores small changes instead of full copies. |
+
+Strict security headers (CSP and others) are set in `vercel.json` and `netlify.toml`. The site is marked `noindex`, so search engines don't list it.
+
+**Being a good guest:** requests identify themselves honestly as this monitor, are paced (3 at a time with pauses), and stop on any "back off" signal. Keep the site's link private, since this is a personal tool. If Maujual ever asks you to stop, stop.
 
 ## Deploy (about 10 minutes, all free)
+1. **GitHub:** in the repo, go to **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions**, and click Save. Then open **Actions → Update stock & prices → Run workflow** (mode: stock) to check that it works.
+2. **Vercel:** go to **Add New… → Project**, import the repo, set the framework preset to **Other**, leave the build command empty, and click **Deploy**. The output directory `public` is already set in `vercel.json`.
+   *Or Netlify:* go to **Add new site → Import an existing project**. Settings come from `netlify.toml`.
+3. Optional: in Vercel, **Settings → Deployment Protection** can put the site behind a login or password, depending on your plan.
 
-### 1. Push to GitHub
-```bash
-git init && git add . && git commit -m "Maujual stock monitor"
-git branch -M main
-git remote add origin https://github.com/abyanardiatama/monitor-second-phone.git
-git push -u origin main
-```
-In the repo, go to **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions**, and click Save. The scheduler needs this to commit data.
+GitHub sends emails about issues to your account address. Check **Settings → Notifications** on GitHub if alerts don't arrive.
 
-Then open the **Actions** tab, select **Update stock & prices**, and click **Run workflow** once to check that it works.
-
-### 2a. Host on Vercel
-1. Go to vercel.com → **Add New… → Project** and import the repo.
-2. Framework preset: **Other**. Leave Build Command empty. Output Directory: `public` (already set in `vercel.json`).
-3. Click **Deploy**. Each data commit redeploys the site automatically.
-
-### 2b. Or host on Netlify
-1. Go to app.netlify.com → **Add new site → Import an existing project** and pick the repo.
-2. Leave the build command empty and set the publish directory to `public` (already set in `netlify.toml`).
-3. Click **Deploy**.
-
-Only use one of the two hosts.
-
-## Free-tier notes
-- **GitHub Actions:** each run takes about 1–2 minutes. Eight runs a day is roughly 400–500 minutes a month. That's unlimited on a public repo and within the 2,000 free minutes on a private one.
-- **Vercel Hobby / Netlify Free:** the site has no build step, so a redeploy takes seconds. Eight a day is well under both limits.
-- To change how often it runs, edit the `cron` line in `.github/workflows/scrape.yml`. Times are in UTC (WIB = UTC+7). Hourly is `0 * * * *`.
-- GitHub pauses scheduled workflows in repos with no activity for 60 days. The bot's data commits normally keep the repo active, but if it ever pauses, re-enable it from the Actions tab.
+## Free-tier usage
+- **GitHub Actions:** 24 price runs (about 30 s each) plus 4 stock runs (about 5 min each) a day comes to roughly 15–20 minutes a day. That's free on a public repo and within the 2,000 free minutes a month on a private one.
+- **Vercel or Netlify:** up to about 28 small redeploys a day, well under the limits. There's no build step.
+- To change timings, edit the two `cron` lines in the workflow. Times are UTC (WIB = UTC+7).
 
 ## Run locally
 ```bash
-node scripts/scrape.mjs public/data   # ~1 minute
-npx serve public                      # open the printed URL
+node scripts/scrape.mjs stock public/data    # full scan, ~5 min
+node scripts/scrape.mjs prices public/data   # price check, ~15 s
+npx serve public
 ```
 
-## How "ready" is decided
-Each variant's store list on the Maujual site shows one of two notes:
-- **"Siap kamu pickup sekarang juga"**: the unit is in that store now, so it counts as **Ready now**.
-- **"Bayar sekarang, pickup dalam 1–3 hari kerja"**: it has to be sent there first, so it counts as **1–3 days**.
+## Restore data
+Every version of the data is in git. To restore a damaged file from the previous commit:
+```bash
+git checkout HEAD~1 -- public/data/history.json
+git commit -m "restore history" && git push
+```
+To end a 24-hour pause early (only if you're sure the block is over), delete `public/data/paused.json` and push.
 
-Price history records a point only when a variant's price changes. It keeps variants for 60 days after they sell out.
+## How "ready" is decided
+Each unit's store list on the Maujual site shows one of two notes:
+- **"Siap kamu pickup sekarang juga"**: in that store now, shown as **Ready now**.
+- **"Bayar sekarang, pickup dalam 1–3 hari kerja"**: sent there first, shown as **1–3 days**.
+
+Device types come from the shop's own category tags. Untagged earbuds and headphones count as Audio.
