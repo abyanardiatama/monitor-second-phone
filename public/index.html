@@ -42,6 +42,10 @@
   .seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   .chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
     border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cats .chip { flex: none; }
+  .chip .n { color: var(--muted); font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed=true] .n { color: inherit; }
   .chip[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 6px; }
@@ -103,6 +107,7 @@
         <button data-avail="all" aria-pressed="false">+ 1–3 days</button>
       </div>
     </div>
+    <div class="row cats" id="cats" role="group" aria-label="Device type"></div>
     <div class="row">
       <input type="search" id="q" placeholder="Search model, colour, storage…" aria-label="Search">
       <select id="brand" aria-label="Brand"><option value="">All brands</option></select>
@@ -153,7 +158,7 @@ const store = {
 let DATA = null, HISTORY = null, shown = PAGE;
 const state = {
   store: store.get("mm.store", null), avail: store.get("mm.avail", "ready"),
-  q: "", brand: "", cond: "", sort: "price-asc", min: null, max: null,
+  q: "", cat: "", brand: "", cond: "", sort: "price-asc", min: null, max: null,
   drop: false, fresh: false, watch: false,
 };
 let watch = new Set(store.get("mm.watch", []));
@@ -176,6 +181,7 @@ function filtered() {
     const here = it.ready.includes(si) ? "ready" : it.transfer.includes(si) ? "transfer" : null;
     if (!here || (state.avail === "ready" && here !== "ready")) return false;
     it._here = here;
+    if (state.cat && it.category !== state.cat) return false;
     if (state.brand && it.brand !== state.brand) return false;
     if (state.cond && !it.variant.includes(state.cond)) return false;
     if (state.min != null && it.price < state.min) return false;
@@ -219,12 +225,19 @@ function itemHTML(it) {
   </div>`;
 }
 
+const CATS = [["", "All"], ["Phone", "Phones"], ["Tablet", "Tablets"], ["Smartwatch", "Watches"], ["Audio", "Audio"], ["Laptop", "Laptops"], ["Other", "Other"]];
+
 function render() {
   const rows = filtered();
-  const all = DATA.items.filter((it) => {
-    const si = DATA.stores.indexOf(state.store);
-    return state.avail === "ready" ? it.ready.includes(si) : it.ready.includes(si) || it.transfer.includes(si);
-  });
+  const si = DATA.stores.indexOf(state.store);
+  const atStore = DATA.items.filter((it) =>
+    state.avail === "ready" ? it.ready.includes(si) : it.ready.includes(si) || it.transfer.includes(si));
+  // device-type chips with counts for this store; hide empty types
+  const n = {}; atStore.forEach((it) => { n[it.category] = (n[it.category] || 0) + 1; });
+  if (state.cat && !n[state.cat]) state.cat = "";
+  $("cats").innerHTML = CATS.filter(([k]) => !k || n[k]).map(([k, label]) =>
+    `<button class="chip" data-cat="${k}" aria-pressed="${state.cat === k}">${label}<span class="n">${k ? n[k] : atStore.length}</span></button>`).join("");
+  const all = state.cat ? atStore.filter((it) => it.category === state.cat) : atStore;
   $("t-count").textContent = all.length;
   $("t-drop").textContent = all.filter(drop).length;
   $("t-new").textContent = all.filter(isNew).length;
@@ -286,6 +299,10 @@ function bind() {
   for (const [id, k] of [["f-drop", "drop"], ["f-new", "fresh"], ["f-watch", "watch"]])
     $(id).onclick = (e) => { state[k] = !state[k]; e.currentTarget.setAttribute("aria-pressed", state[k]); shown = PAGE; render(); };
   $("more").onclick = () => { shown += PAGE; render(); };
+  $("cats").onclick = (e) => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    state.cat = b.dataset.cat; shown = PAGE; render();
+  };
   $("list").onclick = (e) => {
     const el = e.target.closest(".item"); if (!el) return;
     if (e.target.closest(".star")) {

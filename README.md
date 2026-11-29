@@ -8,6 +8,7 @@ A small website that shows which second-hand phones are **ready now** at any Mau
 
 ## Website features
 - Store picker (remembers your choice). Shows **Ready now** stock, or also stock that arrives in 1–3 days.
+- Device type tabs: Phones, Tablets, Watches, Audio and Laptops, with counts for the chosen store. Types come from the shop's own category tags; untagged earbuds and headphones count as Audio.
 - Search, brand, condition (Mulus / Standar / Ekonomis), price range, and sorting.
 - Badges: ▼ price drop, ▲ price rise, *Lowest seen*, *New* (arrived in the last 48 h).
 - Tap a unit to see its price-history chart and which stores have it ready.

@@ -67,6 +67,22 @@ function parseStores(html) {
   return out;
 }
 
+// Device type from the shop's own "Collection-…" tags; earbuds/headphones carry none.
+const TAG_CATEGORY = {
+  "Collection-Smartphone": "Phone",
+  "Collection-Tablets": "Tablet",
+  "Collection-Smartwatches": "Smartwatch",
+  "Collection-Laptops": "Laptop",
+};
+function category(p) {
+  for (const t of p.tags || []) if (TAG_CATEGORY[t]) return TAG_CATEGORY[t];
+  const s = p.title.toLowerCase();
+  if (/airpods|buds|earbud|openrun|openfit|opendots|quietcomfort|headphone|ultra open/.test(s)) return "Audio";
+  if (/watch|band\b/.test(s)) return "Smartwatch";
+  if (/\bpad\b|tab\b|ipad|matepad/.test(s)) return "Tablet";
+  return "Other";
+}
+
 async function pool(items, n, fn) {
   const results = new Array(items.length);
   let i = 0, done = 0;
@@ -113,6 +129,7 @@ async function main() {
       product: p.title,
       handle: p.handle,
       brand: p.product_type || p.vendor || "",
+      category: category(p),
       variant: v.title,
       price: Math.round(Number(v.price)),
       compareAt: v.compare_at_price ? Math.round(Number(v.compare_at_price)) : null,
