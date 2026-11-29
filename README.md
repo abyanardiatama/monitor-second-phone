@@ -26,7 +26,7 @@ A small personal website that shows which second-hand devices are **ready now** 
 | Bad or missing prices, or a catalogue that suddenly shrinks by half | Nothing is saved. |
 | A damaged data file | The run stops instead of starting over. See "Restore data" below. |
 | Half-written files | Files are written to a temporary copy, checked, then swapped in. |
-| You push while the bot runs | The bot rebases and retries its push up to 3 times. |
+| You push while the bot runs | The bot rebases onto your change and retries its push up to 5 times over ~2.5 minutes. If your own push is rejected, run `git pull --rebase` and push again. |
 | Any failed run | GitHub opens an issue labelled `scraper-alert` and emails you. It closes the issue automatically when a run works again. |
 | A bad record reaches the website | It's skipped, so one bad unit can't break the page. All shop text is shown as plain text. |
 | Repo growing too big | One unit per line, with "last seen" kept as a date, so a quiet run adds ~2 KB. An issue opens if the repo reaches 300 MB. |

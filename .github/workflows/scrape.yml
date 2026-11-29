@@ -50,11 +50,13 @@ jobs:
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git commit -q -m "data ($MODE): $(date -u +'%Y-%m-%d %H:%M') UTC"
           # If someone pushed meanwhile, rebase on top and try again (data files only change here).
-          for i in 1 2 3; do
+          # Waits 10, 20, 40, 60 s between tries: about 2.5 minutes in total.
+          for wait in 0 10 20 40 60; do
+            sleep $wait
             git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q && exit 0
-            echo "Push attempt $i failed; retrying…"; sleep $((i * 5))
+            echo "Push failed; retrying in the next slot…"
           done
-          echo "Could not push after 3 attempts."; exit 1
+          echo "Could not push after 5 attempts. The next scheduled run will try again with fresh data."; exit 1
 
       - name: Alert on failure
         if: failure()
