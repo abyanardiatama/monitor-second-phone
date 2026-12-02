@@ -83,15 +83,22 @@ async function fetchCatalogue() {
 // short. Best effort: if the sitemap can't be read, the caller just skips the check.
 async function sitemapProductCount() {
   const index = await get(`${BASE}/sitemap.xml`, "text");
-  const maps = [...index.matchAll(/<loc>\s*([^<\s]*sitemap_products_[^<\s]*)\s*<\/loc>/g)].map((m) => decode(m[1]));
+  // The index lists the default-locale product sitemaps AND localized copies of the
+  // same products (…/en/sitemap_products_1.xml). Keep one file per base name so we
+  // don't fetch the duplicates, and count distinct product handles so any remaining
+  // locale overlap can't inflate the total.
+  const seen = new Set();
+  const maps = [...index.matchAll(/<loc>\s*([^<\s]*sitemap_products_[^<\s]*)\s*<\/loc>/g)]
+    .map((m) => decode(m[1]))
+    .filter((u) => { const base = u.split("?")[0].split("/").pop(); return seen.has(base) ? false : seen.add(base); });
   if (!maps.length) return null;
-  let count = 0;
+  const handles = new Set();
   for (const u of maps) {
     const xml = await get(u, "text");
-    count += (xml.match(/<loc>[^<]*\/products\/[^<]*<\/loc>/g) || []).length;
+    for (const m of xml.matchAll(/<loc>[^<]*\/products\/([^<?#]+)/g)) handles.add(m[1]);
     await sleep(PAUSE_MS);
   }
-  return count;
+  return handles.size;
 }
 
 async function pool(items, n, fn) {

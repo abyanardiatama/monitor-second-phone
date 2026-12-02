@@ -67,6 +67,7 @@
   .b-new { color: var(--new); background: var(--new-soft); }
   .b-low { color: var(--accent); background: var(--accent-soft); }
   .b-wait { color: var(--muted); background: var(--bg); border: 1px solid var(--line); }
+  .b-store { color: var(--ready, var(--accent)); background: var(--accent-soft); }
   .star { font-size: 20px; background: none; border: 0; cursor: pointer; color: var(--line); padding: 4px; line-height: 1; }
   .star[aria-pressed=true] { color: var(--star); }
   .detail { display: none; border-top: 1px solid var(--line); padding: 12px 14px 14px; }

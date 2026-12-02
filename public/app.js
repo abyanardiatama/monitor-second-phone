@@ -1,6 +1,8 @@
 "use strict";
 {
 const DEFAULT_STORE = "Maujual Mall Ambassador";
+const ALL = "*all*";   // "every store" option in the picker
+const isAll = () => state.store === ALL;
 const PAGE = 60;
 const STALE_HOURS = 12;   // warn when prices are older than this
 const TZ = "Asia/Jakarta";
@@ -64,10 +66,17 @@ function clean(raw) {
 }
 
 function atStore(it, si) {
+  if (isAll()) {
+    if (it.ready.length) return "ready";
+    if (state.avail === "all" && it.transfer.length) return "transfer";
+    return null;
+  }
   if (it.ready.includes(si)) return "ready";
   if (state.avail === "all" && it.transfer.includes(si)) return "transfer";
   return null;
 }
+// How many stores have this unit (ready, or in transit when "all" is shown).
+const storeCount = (it) => (it._here === "transfer" ? it.transfer.length : it.ready.length);
 
 function filtered(si) {
   const q = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -92,6 +101,7 @@ function filtered(si) {
     "price-desc": (a, b) => b.price - a.price,
     drop: (a, b) => drop(b) - drop(a) || a.price - b.price,
     new: (a, b) => String(b.listedAt || b.firstSeen).localeCompare(String(a.listedAt || a.firstSeen)) || a.price - b.price,
+    stores: (a, b) => (b.ready.length + (state.avail === "all" ? b.transfer.length : 0)) - (a.ready.length + (state.avail === "all" ? a.transfer.length : 0)) || a.price - b.price,
     name: (a, b) => a.product.localeCompare(b.product) || a.price - b.price,
   }[state.sort] || ((a, b) => a.price - b.price);
   return rows.sort(by);
@@ -103,6 +113,7 @@ function itemHTML(it) {
   if (okNum(it.prevPrice) && it.prevPrice < it.price) b.push(`<span class="badge b-up">▲ ${rp(it.price - it.prevPrice)}</span>`);
   if (it.highest > it.lowest && it.price === it.lowest) b.push(`<span class="badge b-low">Lowest seen</span>`);
   if (isNew(it)) b.push(`<span class="badge b-new">New</span>`);
+  if (isAll()) { const n = storeCount(it); b.push(`<span class="badge b-store">${n} store${n > 1 ? "s" : ""}</span>`); }
   if (it._here === "transfer") b.push(`<span class="badge b-wait">1–3 days</span>`);
   const was = okNum(it.prevPrice) && it.prevPrice !== it.price ? `<small class="was">${rp(it.prevPrice)}</small>` : "";
   return `<div class="item" data-id="${it.id}">
@@ -287,16 +298,21 @@ async function init() {
   // If a store was renamed, find it by its distinctive words instead of silently
   // jumping to the first store in the list — and say so.
   const wanted = state.store || DEFAULT_STORE;
-  const found = matchStore(wanted, DATA.stores);
-  state.store = found || DATA.stores[0];
-  if (state.store !== wanted && state.store) {
-    $("notice").hidden = false;
-    $("notice").textContent = found
-      ? `"${wanted}" now appears as "${found}".`
-      : `"${wanted}" isn't in Maujual's store list anymore, so this shows "${state.store}". Pick your store above.`;
+  if (wanted === ALL) {
+    state.store = ALL;
+  } else {
+    const found = matchStore(wanted, DATA.stores);
+    state.store = found || DATA.stores[0];
+    if (state.store !== wanted && state.store) {
+      $("notice").hidden = false;
+      $("notice").textContent = found
+        ? `"${wanted}" now appears as "${found}".`
+        : `"${wanted}" isn't in Maujual's store list anymore, so this shows "${state.store}". Pick your store above.`;
+    }
   }
   store.set("mm.store", state.store);
-  $("store").innerHTML = DATA.stores.map((s) => `<option${s === state.store ? " selected" : ""}>${esc(s)}</option>`).join("");
+  $("store").innerHTML = `<option value="${ALL}"${state.store === ALL ? " selected" : ""}>All stores</option>`
+    + DATA.stores.map((s) => `<option${s === state.store ? " selected" : ""}>${esc(s)}</option>`).join("");
   const brands = [...new Set(DATA.items.map((i) => i.brand).filter(Boolean))].sort();
   $("brand").innerHTML += brands.map((b) => `<option>${esc(b)}</option>`).join("");
   document.querySelectorAll("[data-avail]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.avail === state.avail));
