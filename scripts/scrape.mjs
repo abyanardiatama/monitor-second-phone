@@ -416,6 +416,9 @@ async function main() {
     it.key = keyOf(it);
     it.firstSeen = h.firstSeen;
     it.prevPrice = prices.length > 1 ? prices[prices.length - 2] : null;
+    // When the current price took effect: the date of the newest history point, which
+    // is only ever added on a change. Lets the site order units by most recent drop.
+    it.changedAt = h.points.length ? String(h.points[h.points.length - 1][0]).slice(0, 10) : null;
     it.lowest = Math.min(...prices);
     it.highest = Math.max(...prices);
   }

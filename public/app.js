@@ -61,6 +61,7 @@ function clean(raw) {
       prevPrice: okNum(it.prevPrice) ? it.prevPrice : null,
       lowest: okNum(it.lowest) ? it.lowest : it.price, highest: okNum(it.highest) ? it.highest : it.price,
       firstSeen: String(it.firstSeen || raw.updatedAt || ""), listedAt: String(it.listedAt || ""),
+      changedAt: String(it.changedAt || ""),
     }));
   return { ...raw, stores, items, skipped: raw.items.length - items.length };
 }
@@ -100,6 +101,11 @@ function filtered(si) {
     "price-asc": (a, b) => a.price - b.price,
     "price-desc": (a, b) => b.price - a.price,
     drop: (a, b) => drop(b) - drop(a) || a.price - b.price,
+    // Dropped units first, most recently dropped on top (pair with the ▼ filter).
+    "drop-recent": (a, b) =>
+      (drop(b) > 0) - (drop(a) > 0) ||
+      String(b.changedAt).localeCompare(String(a.changedAt)) ||
+      drop(b) - drop(a),
     new: (a, b) => String(b.listedAt || b.firstSeen).localeCompare(String(a.listedAt || a.firstSeen)) || a.price - b.price,
     stores: (a, b) => (b.ready.length + (state.avail === "all" ? b.transfer.length : 0)) - (a.ready.length + (state.avail === "all" ? a.transfer.length : 0)) || a.price - b.price,
     name: (a, b) => a.product.localeCompare(b.product) || a.price - b.price,
@@ -186,7 +192,7 @@ async function openDetail(el) {
   const url = "https://shop.maujual.com/products/" + encodeURIComponent(it.handle) + "?variant=" + it.id;
   box.innerHTML = `
     <div class="chart"><h4>Price history</h4>${sparkline(pts)}
-      <div class="meta">Low ${rp(it.lowest)} · High ${rp(it.highest)} · tracked since ${esc(fmtDate(it.firstSeen, { day: "numeric", month: "short" }))}${it.listedAt ? ` · listed ${esc(fmtDate(it.listedAt, { day: "numeric", month: "short", year: "numeric" }))}` : ""}</div></div>
+      <div class="meta">Low ${rp(it.lowest)} · High ${rp(it.highest)} · tracked since ${esc(fmtDate(it.firstSeen, { day: "numeric", month: "short" }))}${it.listedAt ? ` · listed ${esc(fmtDate(it.listedAt, { day: "numeric", month: "short", year: "numeric" }))}` : ""}${drop(it) && it.changedAt ? ` · dropped ${esc(fmtDate(it.changedAt, { day: "numeric", month: "short" }))}` : ""}</div></div>
     <div><h4>Ready now at</h4>
       <ul>${it.pending ? "<li>New unit: store info comes with the next stock scan</li>"
         : readyAt.length ? readyAt.map((s) => `<li>${esc(s.replace(/^Maujual (Store )?/, ""))}</li>`).join("") : "<li>No store right now</li>"}</ul>
