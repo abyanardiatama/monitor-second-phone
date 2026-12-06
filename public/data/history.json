@@ -1,4 +1,4 @@
-{"updatedAt":"2026-12-06T07:20:53.294Z","variants":{
+{"updatedAt":"2026-12-06T08:03:44.566Z","variants":{
 "46294022291645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-06","k":"beli-apple-iphone-14-bekas|128GB / Purple / Mulus + box"},
 "46294022324413":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-04","k":"beli-apple-iphone-14-bekas|128GB / Yellow / Mulus + box"},
 "46294022357181":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-06","k":"beli-apple-iphone-14-bekas|128GB / Blue / Mulus + box"},
@@ -849,7 +849,7 @@
 "46591113625789":{"firstSeen":"2026-12-05T15:54:18.395Z","points":[["2026-12-05T15:54:18.395Z",1550000]],"k":"beli-oppo-a5i-bekas|128GB / Nebula Red / Ekonomis","lastSeen":"2026-12-06"},
 "46591113658557":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",1450000]],"lastSeen":"2026-12-03","k":"beli-oppo-a5i-bekas|64GB / Starry Purple / Ekonomis"},
 "46591116705981":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",3700000]],"lastSeen":"2026-12-03","k":"beli-realme-15t-bekas|256GB / Silk Blue / Ekonomis + box"},
-"46591127486653":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9750000],["2026-12-02T05:43:07.249Z",9600000]],"lastSeen":"2026-12-06","k":"beli-xiaomi-15-bekas|512GB / Black / Mulus + box"},
+"46591127486653":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9750000],["2026-12-02T05:43:07.249Z",9600000],["2026-12-06T08:03:44.566Z",9750000]],"lastSeen":"2026-12-06","k":"beli-xiaomi-15-bekas|512GB / Black / Mulus + box"},
 "46591127584957":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9750000]],"lastSeen":"2026-12-06","k":"beli-xiaomi-15-bekas|512GB / Green / Mulus + box"},
 "46591127716029":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9200000]],"lastSeen":"2026-12-02","k":"beli-xiaomi-15-bekas|256GB / Black / Mulus + box"},
 "46591127978173":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9400000]],"lastSeen":"2026-12-05","k":"beli-xiaomi-15-bekas|512GB / Liquid Silver / Mulus"},
@@ -986,7 +986,7 @@
 "46674035146941":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",10600000]],"lastSeen":"2026-12-02","k":"beli-samsung-galaxy-s23-ultra-5g-bekas|1TB / Cream / Mulus"},
 "46674035179709":{"firstSeen":"2026-12-05T15:54:18.395Z","points":[["2026-12-05T15:54:18.395Z",10600000]],"k":"beli-samsung-galaxy-s23-ultra-5g-bekas|1TB / Green / Mulus","lastSeen":"2026-12-06"},
 "46674035245245":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9450000]],"lastSeen":"2026-12-06","k":"beli-samsung-galaxy-s23-ultra-5g-bekas|512GB / Green / Mulus"},
-"46674035310781":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9450000],["2026-12-02T05:43:07.249Z",9000000]],"lastSeen":"2026-12-06","k":"beli-samsung-galaxy-s23-ultra-5g-bekas|512GB / Lavender / Mulus"},
+"46674035310781":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9450000],["2026-12-02T05:43:07.249Z",9000000],["2026-12-06T08:03:44.566Z",9450000]],"lastSeen":"2026-12-06","k":"beli-samsung-galaxy-s23-ultra-5g-bekas|512GB / Lavender / Mulus"},
 "46674035343549":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9450000]],"lastSeen":"2026-12-06","k":"beli-samsung-galaxy-s23-ultra-5g-bekas|512GB / Cream / Mulus"},
 "46674035376317":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9450000]],"lastSeen":"2026-12-06","k":"beli-samsung-galaxy-s23-ultra-5g-bekas|512GB / Phantom Black / Mulus"},
 "46674035409085":{"firstSeen":"2026-12-04T13:28:42.610Z","points":[["2026-12-04T13:28:42.610Z",9450000]],"k":"beli-samsung-galaxy-s23-ultra-5g-bekas|512GB / Graphite / Mulus","lastSeen":"2026-12-06"},
