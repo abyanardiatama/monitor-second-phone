@@ -1,4 +1,4 @@
-{"updatedAt":"2026-12-11T15:40:53.716Z","variants":{
+{"updatedAt":"2026-12-11T20:45:42.306Z","variants":{
 "46294022291645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-11","k":"beli-apple-iphone-14-bekas|128GB / Purple / Mulus + box"},
 "46294022324413":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-04","k":"beli-apple-iphone-14-bekas|128GB / Yellow / Mulus + box"},
 "46294022357181":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-11","k":"beli-apple-iphone-14-bekas|128GB / Blue / Mulus + box"},
@@ -1731,7 +1731,7 @@
 "67763886751933":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",2800000]],"lastSeen":"2026-12-11","k":"beli-samsung-galaxy-watch-8-44mm-bt-bekas|Silver / Standar + box"},
 "67763886784701":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",2800000]],"lastSeen":"2026-12-11","k":"beli-samsung-galaxy-watch-8-44mm-bt-bekas|Graphite / Standar + box"},
 "67763887669437":{"firstSeen":"2026-12-02T05:43:07.249Z","points":[["2026-12-02T05:43:07.249Z",3250000]],"k":"beli-samsung-galaxy-watch-8-classic-46mm-bt-bekas|Black / Mulus + box","lastSeen":"2026-12-05"},
-"67763887702205":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",3250000]],"lastSeen":"2026-12-11","k":"beli-samsung-galaxy-watch-8-classic-46mm-bt-bekas|Putih / Mulus + box"},
+"67763887702205":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",3250000],["2026-12-11T20:45:42.306Z",3300000]],"lastSeen":"2026-12-11","k":"beli-samsung-galaxy-watch-8-classic-46mm-bt-bekas|Putih / Mulus + box"},
 "67763887800509":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",3100000]],"lastSeen":"2026-12-08","k":"beli-samsung-galaxy-watch-8-classic-46mm-bt-bekas|Black / Standar + box"},
 "67763887833277":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",3100000]],"lastSeen":"2026-12-09","k":"beli-samsung-galaxy-watch-8-classic-46mm-bt-bekas|Putih / Standar + box"},
 "67763889963197":{"firstSeen":"2026-12-08T07:38:33.589Z","points":[["2026-12-08T07:38:33.589Z",1900000]],"k":"beli-samsung-galaxy-watch-7-40mm-bt-bekas|Cream / Mulus + box","lastSeen":"2026-12-10"},
