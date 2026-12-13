@@ -1,4 +1,4 @@
-{"updatedAt":"2026-12-13T04:51:00.386Z","variants":{
+{"updatedAt":"2026-12-13T17:27:57.755Z","variants":{
 "46294022291645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-14-bekas|128GB / Purple / Mulus + box"},
 "46294022324413":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-04","k":"beli-apple-iphone-14-bekas|128GB / Yellow / Mulus + box"},
 "46294022357181":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-14-bekas|128GB / Blue / Mulus + box"},
@@ -555,7 +555,7 @@
 "46295821746365":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",22900000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|512GB / Deep Blue / Mulus"},
 "46295821779133":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",22900000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|512GB / Silver / Mulus"},
 "46295821811901":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",22900000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|512GB / Cosmic Orange / Mulus"},
-"46295821844669":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",20350000],["2026-12-02T05:43:07.249Z",19350000],["2026-12-11T15:40:53.716Z",18400000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|256GB / Cosmic Orange / Mulus"},
+"46295821844669":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",20350000],["2026-12-02T05:43:07.249Z",19350000],["2026-12-11T15:40:53.716Z",18400000],["2026-12-13T17:27:57.755Z",20350000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|256GB / Cosmic Orange / Mulus"},
 "46295821877437":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",20350000],["2026-12-02T05:43:07.249Z",19350000],["2026-12-10T23:25:23.065Z",20350000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|256GB / Silver / Mulus"},
 "46295821910205":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",20350000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|256GB / Deep Blue / Mulus"},
 "46295822139581":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",19900000]],"lastSeen":"2026-12-13","k":"beli-apple-iphone-17-pro-bekas|256GB / Cosmic Orange / Standar + box"},
@@ -857,7 +857,7 @@
 "46296383848637":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",5900000]],"lastSeen":"2026-12-02","k":"beli-samsung-galaxy-s24-fe-bekas|128GB / Blue / Mulus + box"},
 "46296384045245":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6850000]],"lastSeen":"2026-12-13","k":"beli-samsung-galaxy-s24-fe-bekas|512GB / Graphite / Mulus"},
 "46296384078013":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6900000],["2026-12-02T05:43:07.249Z",6550000],["2026-12-09T20:43:15.199Z",6900000]],"lastSeen":"2026-12-13","k":"beli-samsung-galaxy-s24-fe-bekas|256GB / Blue / Mulus"},
-"46296384143549":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6900000],["2026-12-02T05:43:07.249Z",6550000],["2026-12-11T15:40:53.716Z",6200000]],"lastSeen":"2026-12-13","k":"beli-samsung-galaxy-s24-fe-bekas|256GB / Graphite / Mulus"},
+"46296384143549":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6900000],["2026-12-02T05:43:07.249Z",6550000],["2026-12-11T15:40:53.716Z",6200000],["2026-12-13T17:27:57.755Z",6900000]],"lastSeen":"2026-12-13","k":"beli-samsung-galaxy-s24-fe-bekas|256GB / Graphite / Mulus"},
 "46296384176317":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6900000]],"lastSeen":"2026-12-13","k":"beli-samsung-galaxy-s24-fe-bekas|256GB / Gray / Mulus"},
 "46296384372925":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",5650000]],"lastSeen":"2026-12-13","k":"beli-samsung-galaxy-s24-fe-bekas|128GB / Blue / Mulus"},
 "46296384667837":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6800000],["2026-12-02T05:43:07.249Z",6950000]],"lastSeen":"2026-12-08","k":"beli-samsung-galaxy-s24-fe-bekas|256GB / Blue / Standar + box"},
