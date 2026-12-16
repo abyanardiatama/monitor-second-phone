@@ -1,4 +1,4 @@
-{"updatedAt":"2026-12-16T01:04:23.504Z","variants":{
+{"updatedAt":"2026-12-16T08:46:58.727Z","variants":{
 "46294022291645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-15","k":"beli-apple-iphone-14-bekas|128GB / Purple / Mulus + box"},
 "46294022324413":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-04","k":"beli-apple-iphone-14-bekas|128GB / Yellow / Mulus + box"},
 "46294022357181":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-16","k":"beli-apple-iphone-14-bekas|128GB / Blue / Mulus + box"},
@@ -1098,7 +1098,7 @@
 "46554931527869":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",1700000]],"lastSeen":"2026-12-16","k":"beli-oppo-a6x-4g-bekas|64GB / Plum Purple / Mulus"},
 "46554945061053":{"firstSeen":"2026-12-02T05:43:07.249Z","points":[["2026-12-02T05:43:07.249Z",15750000]],"k":"beli-oppo-find-x9-pro-bekas|512GB / Titanium Charcoal / Mulus + box","lastSeen":"2026-12-11"},
 "46554958987453":{"firstSeen":"2026-12-03T07:01:35.513Z","points":[["2026-12-03T07:01:35.513Z",4200000]],"k":"beli-xiaomi-redmi-note-15-pro-5g-bekas|256GB / Titanium / Mulus + box","lastSeen":"2026-12-03"},
-"46554959216829":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",4000000]],"lastSeen":"2026-11-29","k":"beli-xiaomi-redmi-note-15-pro-5g-bekas|256GB / Black / Mulus"},
+"46554959216829":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",4000000]],"lastSeen":"2026-12-16","k":"beli-xiaomi-redmi-note-15-pro-5g-bekas|256GB / Black / Mulus"},
 "46554959249597":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",4000000]],"lastSeen":"2026-12-16","k":"beli-xiaomi-redmi-note-15-pro-5g-bekas|256GB / Titanium / Mulus"},
 "46554964394173":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",9300000]],"lastSeen":"2026-12-10","k":"beli-oppo-reno-15-pro-max-bekas|512GB / Dusk Brown / Mulus + box"},
 "46554965508285":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",4950000]],"lastSeen":"2026-12-16","k":"beli-oppo-reno-15f-bekas|256GB / Twilight Blue / Mulus + box"},
@@ -2168,7 +2168,7 @@
 "68833461829821":{"firstSeen":"2026-12-09T20:43:15.199Z","points":[["2026-12-09T20:43:15.199Z",350000]],"k":"beli-apple-airpods-4th-gen-bekas|Default / Ekonomis","lastSeen":"2026-12-10"},
 "68857357697213":{"firstSeen":"2026-12-10T23:25:23.065Z","points":[["2026-12-10T23:25:23.065Z",19500000]],"k":"beli-garmin-marq-adventurer-gen-2-46mm-bekas|Default Color / Standar","lastSeen":"2026-12-16"},
 "68857388040381":{"firstSeen":"2026-12-10T23:25:23.065Z","points":[["2026-12-10T23:25:23.065Z",1850000]],"k":"beli-huawei-watch-fit-5-default-bekas|Purple / Mulus + box","lastSeen":"2026-12-16"},
-"68857388073149":{"firstSeen":"2026-12-12T09:53:01.882Z","points":[["2026-12-12T09:53:01.882Z",1850000]],"k":"beli-huawei-watch-fit-5-default-bekas|Black / Mulus + box","lastSeen":"2026-12-15"},
+"68857388073149":{"firstSeen":"2026-12-12T09:53:01.882Z","points":[["2026-12-12T09:53:01.882Z",1850000]],"k":"beli-huawei-watch-fit-5-default-bekas|Black / Mulus + box","lastSeen":"2026-12-16"},
 "68857388236989":{"firstSeen":"2026-12-10T23:25:23.065Z","points":[["2026-12-10T23:25:23.065Z",1750000]],"k":"beli-huawei-watch-fit-5-default-bekas|Black / Mulus","lastSeen":"2026-12-15"},
 "68857388335293":{"firstSeen":"2026-12-10T23:25:23.065Z","points":[["2026-12-10T23:25:23.065Z",1900000]],"k":"beli-huawei-watch-fit-5-default-bekas|Black / Standar + box","lastSeen":"2026-12-16"},
 "68857403080893":{"firstSeen":"2026-12-10T23:25:23.065Z","points":[["2026-12-10T23:25:23.065Z",1700000]],"k":"beli-huawei-watch-gt-5-pro-46mm-bekas|Black Fluoroelastomer / Mulus","lastSeen":"2026-12-15"},
@@ -2208,5 +2208,20 @@
 "69057422033085":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",700000]],"k":"beli-nothing-ear-a-bekas|Black / Standar + box","lastSeen":"2026-12-16"},
 "69057426325693":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",1000000]],"k":"beli-nothing-ear-open-bekas|Putih / Standar","lastSeen":"2026-12-16"},
 "69057430061245":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",350000]],"k":"beli-anker-soundcore-r50i-bekas|Black / Standar + box","lastSeen":"2026-12-16"},
-"69057430257853":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",300000]],"k":"beli-anker-soundcore-r50i-bekas|Putih / Ekonomis + box","lastSeen":"2026-12-16"}
+"69057430257853":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",300000]],"k":"beli-anker-soundcore-r50i-bekas|Putih / Ekonomis + box","lastSeen":"2026-12-16"},
+"69099289936061":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",1700000]],"k":"beli-huawei-freebuds-pro-5-bekas|Gray / Mulus + box","lastSeen":"2026-12-16"},
+"69099336335549":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",700000]],"k":"beli-shokz-opencomm-bekas|Black / Standar + box","lastSeen":"2026-12-16"},
+"69099336368317":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",600000]],"k":"beli-shokz-opencomm-bekas|Black / Standar","lastSeen":"2026-12-16"},
+"69099384275133":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",800000]],"k":"beli-shokz-openrun-mini-bekas|Black / Standar + box","lastSeen":"2026-12-16"},
+"69099422449853":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",2300000]],"k":"beli-shokz-openrun-pro-2-mini-bekas|Black / Standar + box","lastSeen":"2026-12-16"},
+"69099475894461":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",750000]],"k":"beli-huawei-freebuds-7i-bekas|Black / Mulus + box","lastSeen":"2026-12-16"},
+"69099530879165":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",1850000]],"k":"beli-huawei-freeclip-2-bekas|Blue / Mulus + box","lastSeen":"2026-12-16"},
+"69099572428989":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",1850000]],"k":"beli-shokz-opencomm-2-bekas|Default / Standar","lastSeen":"2026-12-16"},
+"69104912892093":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",8650000]],"k":"beli-garmin-quatix-7-sapphire-47mm-bekas|Dark Blue / Mulus + box","lastSeen":"2026-12-16"},
+"69104912957629":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",8400000]],"k":"beli-garmin-quatix-7-sapphire-47mm-bekas|Dark Blue / Standar + box","lastSeen":"2026-12-16"},
+"69104915087549":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",2300000]],"k":"beli-garmin-venu-sq-2-music-40mm-bekas|Black / Ekonomis","lastSeen":"2026-12-16"},
+"69105019486397":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",3800000]],"k":"beli-amazfit-balance-2-47mm-bekas|Black / Mulus + box","lastSeen":"2026-12-16"},
+"69105025941693":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",2550000]],"k":"beli-garmin-fenix-5-plus-47mm-bekas|Dlc Carbon Gray With Black Band / Standar","lastSeen":"2026-12-16"},
+"69105031807165":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",1500000]],"k":"beli-cmf-watch-pro-3-default-size-bekas|Orange / Standar + box","lastSeen":"2026-12-16"},
+"69105032102077":{"firstSeen":"2026-12-16T08:46:58.727Z","points":[["2026-12-16T08:46:58.727Z",1450000]],"k":"beli-cmf-watch-pro-3-default-size-bekas|Light Gray / Ekonomis + box","lastSeen":"2026-12-16"}
 }}
