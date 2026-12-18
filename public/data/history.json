@@ -1,4 +1,4 @@
-{"updatedAt":"2026-12-18T01:27:09.716Z","variants":{
+{"updatedAt":"2026-12-18T05:50:04.818Z","variants":{
 "46294022291645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-15","k":"beli-apple-iphone-14-bekas|128GB / Purple / Mulus + box"},
 "46294022324413":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-04","k":"beli-apple-iphone-14-bekas|128GB / Yellow / Mulus + box"},
 "46294022357181":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-14-bekas|128GB / Blue / Mulus + box"},
@@ -170,7 +170,7 @@
 "46294274343101":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8550000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|256GB / Midnight / Mulus"},
 "46294274375869":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8550000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|256GB / Pink / Mulus"},
 "46294274441405":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8550000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|256GB / Green / Mulus"},
-"46294274474173":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8000000],["2026-12-02T05:43:07.249Z",7600000],["2026-12-11T15:40:53.716Z",7200000],["2026-12-17T09:39:14.610Z",8000000],["2026-12-17T13:40:57.838Z",7200000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|128GB / Midnight / Mulus"},
+"46294274474173":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8000000],["2026-12-02T05:43:07.249Z",7600000],["2026-12-11T15:40:53.716Z",7200000],["2026-12-17T09:39:14.610Z",8000000],["2026-12-17T13:40:57.838Z",7200000],["2026-12-18T05:50:04.818Z",8000000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|128GB / Midnight / Mulus"},
 "46294274506941":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8000000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|128GB / Pink / Mulus"},
 "46294274539709":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8000000]],"lastSeen":"2026-12-11","k":"beli-apple-iphone-13-bekas|128GB / Blue / Mulus"},
 "46294274572477":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8000000]],"lastSeen":"2026-12-18","k":"beli-apple-iphone-13-bekas|128GB / Green / Mulus"},
@@ -2308,7 +2308,7 @@
 "69050316587197":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",1850000]],"k":"beli-oppo-watch-x-46mm-bekas|Platinum Black / Mulus + box","lastSeen":"2026-12-18"},
 "69050316718269":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",1900000]],"k":"beli-oppo-watch-x-46mm-bekas|Platinum Black / Standar + box","lastSeen":"2026-12-18"},
 "69050595836093":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",800000]],"k":"beli-samsung-galaxy-watch-5-40mm-bekas|Pink Gold / Standar + box","lastSeen":"2026-12-18"},
-"69050663239869":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",1550000]],"k":"beli-xiaomi-redmi-watch-5-47mm-bekas|Black / Mulus + box","lastSeen":"2026-12-17"},
+"69050663239869":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",1550000]],"k":"beli-xiaomi-redmi-watch-5-47mm-bekas|Black / Mulus + box","lastSeen":"2026-12-18"},
 "69050663436477":{"firstSeen":"2026-12-17T16:28:56.520Z","points":[["2026-12-17T16:28:56.520Z",1500000]],"k":"beli-xiaomi-redmi-watch-5-47mm-bekas|Silver / Standar + box","lastSeen":"2026-12-18"},
 "69050663469245":{"firstSeen":"2026-12-17T16:28:56.520Z","points":[["2026-12-17T16:28:56.520Z",1500000]],"k":"beli-xiaomi-redmi-watch-5-47mm-bekas|Black / Standar + box","lastSeen":"2026-12-18"},
 "69050672906429":{"firstSeen":"2026-12-15T14:21:32.151Z","points":[["2026-12-15T14:21:32.151Z",350000]],"k":"beli-xiaomi-redmi-watch-5-lite-49mm-bekas|Black / Standar","lastSeen":"2026-12-16"},
@@ -2342,5 +2342,6 @@
 "69112068014269":{"firstSeen":"2026-12-16T12:19:35.642Z","points":[["2026-12-16T12:19:35.642Z",650000]],"k":"beli-huawei-freebuds-6i-bekas|Black / Mulus + box","lastSeen":"2026-12-18"},
 "69164008014013":{"firstSeen":"2026-12-17T16:28:56.520Z","points":[["2026-12-17T16:28:56.520Z",19750000]],"k":"beli-huawei-pura-90s-pro-max-bekas|512GB / Orange Ocean / Mulus + box","lastSeen":"2026-12-18"},
 "69164008046781":{"firstSeen":"2026-12-17T16:28:56.520Z","points":[["2026-12-17T16:28:56.520Z",19750000]],"k":"beli-huawei-pura-90s-pro-max-bekas|512GB / Graphite Black / Mulus + box","lastSeen":"2026-12-18"},
-"69164008341693":{"firstSeen":"2026-12-17T16:28:56.520Z","points":[["2026-12-17T16:28:56.520Z",19200000]],"k":"beli-huawei-pura-90s-pro-max-bekas|512GB / Graphite Black / Mulus","lastSeen":"2026-12-18"}
+"69164008341693":{"firstSeen":"2026-12-17T16:28:56.520Z","points":[["2026-12-17T16:28:56.520Z",19200000]],"k":"beli-huawei-pura-90s-pro-max-bekas|512GB / Graphite Black / Mulus","lastSeen":"2026-12-18"},
+"69183603146941":{"firstSeen":"2026-12-18T05:50:04.818Z","points":[["2026-12-18T05:50:04.818Z",2400000]],"k":"beli-vivo-v50-lite-4g-bekas|128GB / Gold / Standar","lastSeen":"2026-12-18"}
 }}
