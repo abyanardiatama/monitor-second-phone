@@ -1,4 +1,4 @@
-{"updatedAt":"2026-12-23T00:24:53.371Z","variants":{
+{"updatedAt":"2026-12-23T06:27:34.872Z","variants":{
 "46294022291645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-15","k":"beli-apple-iphone-14-bekas|128GB / Purple / Mulus + box"},
 "46294022324413":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-04","k":"beli-apple-iphone-14-bekas|128GB / Yellow / Mulus + box"},
 "46294022357181":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",8800000]],"lastSeen":"2026-12-23","k":"beli-apple-iphone-14-bekas|128GB / Blue / Mulus + box"},
@@ -1185,7 +1185,7 @@
 "46491137999037":{"firstSeen":"2026-12-17T13:40:57.838Z","points":[["2026-12-17T13:40:57.838Z",5500000]],"k":"beli-samsung-galaxy-tab-s9-lte-bekas|256GB / graphite / Standar + box","lastSeen":"2026-12-17"},
 "46497053409469":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",5150000]],"lastSeen":"2026-12-23","k":"beli-apple-ipad-10-2-8th-gen-2020-lte-bekas|128GB / space gray / Standar"},
 "46497073168573":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",6000000]],"lastSeen":"2026-12-06","k":"beli-apple-ipad-air-5th-gen-2022-lte-bekas|64GB / pink / Standar + box"},
-"46497101643965":{"firstSeen":"2026-12-22T19:13:31.282Z","points":[["2026-12-22T19:13:31.282Z",2850000]],"k":"beli-apple-ipad-mini-5th-gen-2019-wifi-only-bekas|256GB / space gray / Standar + box","lastSeen":"2026-12-22"},
+"46497101643965":{"firstSeen":"2026-12-22T19:13:31.282Z","points":[["2026-12-22T19:13:31.282Z",2850000]],"k":"beli-apple-ipad-mini-5th-gen-2019-wifi-only-bekas|256GB / space gray / Standar + box","lastSeen":"2026-12-23"},
 "46497101971645":{"firstSeen":"2026-11-29T14:15:55.512Z","points":[["2026-11-29T14:15:55.512Z",2650000]],"lastSeen":"2026-12-04","k":"beli-apple-ipad-mini-5th-gen-2019-wifi-only-bekas|64GB / space gray / Standar"},
 "46501959172285":{"firstSeen":"2026-12-08T18:58:50.067Z","points":[["2026-12-08T18:58:50.067Z",4700000]],"k":"beli-samsung-galaxy-tab-s9-fe-plus-wifi-only-bekas|128GB / silver / Mulus + box","lastSeen":"2026-12-10"},
 "46501987352765":{"firstSeen":"2026-12-04T13:28:42.610Z","points":[["2026-12-04T13:28:42.610Z",5250000]],"k":"beli-samsung-galaxy-tab-s10-fe-lte-bekas|128GB / gray / Standar","lastSeen":"2026-12-05"},
@@ -2471,5 +2471,6 @@
 "69293108199613":{"firstSeen":"2026-12-21T14:58:27.623Z","points":[["2026-12-21T14:58:27.623Z",17600000]],"k":"beli-garmin-marq-athlete-gen-2-46mm-bekas|Default Color / Mulus + box","lastSeen":"2026-12-23"},
 "69311039766717":{"firstSeen":"2026-12-22T11:25:51.712Z","points":[["2026-12-22T11:25:51.712Z",5200000]],"k":"beli-apple-airpods-max-2nd-gen-bekas|Midnight / Mulus + box","lastSeen":"2026-12-23"},
 "69317550440637":{"firstSeen":"2026-12-22T14:31:27.552Z","points":[["2026-12-22T14:31:27.552Z",1050000]],"k":"beli-anker-soundcore-liberty-5-anc-bekas|Blue / Standar + box","lastSeen":"2026-12-23"},
-"69317810127037":{"firstSeen":"2026-12-22T14:31:27.552Z","points":[["2026-12-22T14:31:27.552Z",6450000]],"k":"beli-garmin-d2-delta-px-45mm-bekas|Titanium / Standar + box","lastSeen":"2026-12-23"}
+"69317810127037":{"firstSeen":"2026-12-22T14:31:27.552Z","points":[["2026-12-22T14:31:27.552Z",6450000]],"k":"beli-garmin-d2-delta-px-45mm-bekas|Titanium / Standar + box","lastSeen":"2026-12-23"},
+"69329121444029":{"firstSeen":"2026-12-23T06:27:34.872Z","points":[["2026-12-23T06:27:34.872Z",1000000]],"k":"beli-anker-soundcore-aerofit-2-pro-bekas|Putih / Standar","lastSeen":"2026-12-23"}
 }}
